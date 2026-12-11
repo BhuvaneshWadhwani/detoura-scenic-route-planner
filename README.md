@@ -39,6 +39,24 @@ Reset the database (e.g. after changing `db/init/01_schema.sql`): `docker compos
 
 ## Workflow
 
-- Each part has its own branch: `part1_route_network`, `part2_gis_viewshed`, `part3_street_imagery`.
-- Work mainly in your own `pipelines/<part>/` folder and your own table in `db/init/01_schema.sql`.
-- Merge `main` into your branch regularly. When a step works, open a pull request into `main`.
+Each part has its own branch, folder and table:
+
+| Branch | Part | Work in | Table |
+|---|---|---|---|
+| `route-optimisation` | 1 Route network | `pipelines/part1_route_network/` | `edges` |
+| `satellite-analysis` | 2 GIS / viewshed | `pipelines/part2_gis_viewshed/` | `edge_gis` |
+| `street-level-visual-analysis-artur` | 3 Street imagery | `pipelines/part3_street_imagery/` | `edge_imagery` |
+
+Getting started on your branch:
+
+```bash
+git checkout <your-branch>
+git pull origin main                      # bring in the latest setup
+cp .env.example .env
+docker compose up --build
+docker compose run --rm <folder name>     # e.g. part2_gis_viewshed
+```
+
+- Work in your own `pipelines/<part>/` folder (start with `run.py`) and your own table in `db/init/01_schema.sql`.
+- Add Python packages to your folder's `requirements.txt`.
+- Pull `main` into your branch regularly. When a step works, open a pull request into `main`.
