@@ -49,6 +49,8 @@ services:
     build: ./pipelines/part2_gis_viewshed
     profiles: ["part2_gis_viewshed"]
     env_file: .env
+    ports:
+      - "127.0.0.1:8888:8888"   # Jupyter (only used with `docker compose run --service-ports`)
     volumes:
       - ./data:/data
       - ./pipelines/part2_gis_viewshed:/app

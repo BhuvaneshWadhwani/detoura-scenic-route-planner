@@ -1,6 +1,10 @@
 psycopg[binary]
 geopandas
 rasterio
+rasterstats
 numpy
 sqlalchemy
 geoalchemy2
+# exploration notebook only
+jupyterlab
+matplotlib

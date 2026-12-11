@@ -14,8 +14,15 @@ CREATE INDEX IF NOT EXISTS edges_geom_idx ON edges USING GIST (geom);
 
 -- Part 2: environmental + viewshed indicators per edge (owner: part2_gis_viewshed)
 CREATE TABLE IF NOT EXISTS edge_gis (
-    edge_id BIGINT PRIMARY KEY REFERENCES edges(id) ON DELETE CASCADE
-    -- add indicator columns here, e.g. green_share, ndvi_mean, viewpoint_score
+    edge_id         BIGINT PRIMARY KEY REFERENCES edges(id) ON DELETE CASCADE,
+    green_share     DOUBLE PRECISION,   -- Urban Atlas
+    forest_share    DOUBLE PRECISION,
+    water_share     DOUBLE PRECISION,
+    built_share     DOUBLE PRECISION,
+    ndvi_mean       DOUBLE PRECISION,   -- Sentinel-2
+    elevation_mean  DOUBLE PRECISION,   -- Copernicus DEM
+    elevation_gain  DOUBLE PRECISION,
+    viewpoint_score DOUBLE PRECISION    -- viewshed
 );
 
 -- Part 3: street-level imagery indicators per edge (owner: part3_street_imagery)
