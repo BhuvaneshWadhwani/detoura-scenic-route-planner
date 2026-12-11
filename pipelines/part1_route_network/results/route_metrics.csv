@@ -1,0 +1,2 @@
+route,start,end,length_m,time_min,dijkstra_ms
+fastest,Hauptbahnhof,Castle,3338,40.1,25
