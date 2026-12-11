@@ -1,0 +1,25 @@
+{
+  "panoramas in study area": 5020,
+  "coverage tiles (z17)": 35,
+  "capture dates (study area)": "2019-08 (388), 2022-05 (2), 2024-06 (125), 2026-07 (4505)",
+  "sampled panoramas": 36,
+  "faces segmented": 144,
+  "sample dates": "2019-08-08 … 2026-07-13",
+  "summer / 12-15 h in sample": "36 / 14 of 36",
+  "model": "nvidia/segformer-b2-finetuned-ade-512-512",
+  "face zoom / size": "4 / 1104×944 px",
+  "CPU time per face (s)": 1.84,
+  "mean V": 0.367,
+  "median V": 0.38,
+  "V range": "0.15 – 0.54",
+  "mean G / S / W / C": "0.20 / 0.63 / 0.02 / 0.03",
+  "Spearman ρ water-first": 0.862,
+  "Spearman ρ equal": 0.784,
+  "landmarks with a panorama ≤150 m": "10 / 11",
+  "landmark V": "Heidelberg Castle 0.53, Bismarckplatz 0.42, Karlstor 0.40, Kornmarkt 0.39, Neckarwiese 0.37, Theodor-Heuss-Brücke 0.37, Neckarstaden 0.36, Marktplatz 0.32, Alte Brücke 0.20, Universitätsplatz 0.19",
+  "mean V by landmark type": {
+    "old town": 0.37,
+    "river": 0.32,
+    "traffic hub": 0.42
+  }
+}

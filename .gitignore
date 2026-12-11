@@ -1,0 +1,13 @@
+# Street-level visual analysis (Artur)
+street_level/.venv/
+street_level/cache/
+*.heic
+*.HEIC
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Mapillary access token (personal, never commit)
+street_level/mapillary_token.txt
