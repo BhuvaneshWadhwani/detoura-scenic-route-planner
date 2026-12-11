@@ -1,0 +1,6 @@
+psycopg[binary]
+osmnx
+networkx
+geopandas
+sqlalchemy
+geoalchemy2

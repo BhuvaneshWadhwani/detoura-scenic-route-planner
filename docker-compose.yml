@@ -1,0 +1,71 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    env_file: .env
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    env_file: .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    env_file: .env
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+    depends_on:
+      - backend
+
+  # Data pipelines: run on demand, e.g. `docker compose run --rm part1_route_network`
+  part1_route_network:
+    build: ./pipelines/part1_route_network
+    profiles: ["part1_route_network"]
+    env_file: .env
+    volumes:
+      - ./data:/data
+      - ./pipelines/part1_route_network:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  part2_gis_viewshed:
+    build: ./pipelines/part2_gis_viewshed
+    profiles: ["part2_gis_viewshed"]
+    env_file: .env
+    volumes:
+      - ./data:/data
+      - ./pipelines/part2_gis_viewshed:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  part3_street_imagery:
+    build: ./pipelines/part3_street_imagery
+    profiles: ["part3_street_imagery"]
+    env_file: .env
+    volumes:
+      - ./data:/data
+      - ./pipelines/part3_street_imagery:/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

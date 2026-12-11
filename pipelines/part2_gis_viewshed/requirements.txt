@@ -1,0 +1,6 @@
+psycopg[binary]
+geopandas
+rasterio
+numpy
+sqlalchemy
+geoalchemy2

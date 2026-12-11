@@ -1,0 +1,7 @@
+psycopg[binary]
+transformers
+pillow-heif
+streetlevel
+geopandas
+sqlalchemy
+geoalchemy2
