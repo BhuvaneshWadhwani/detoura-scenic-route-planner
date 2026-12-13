@@ -260,8 +260,8 @@
             <tr><td>Most scenic<small>λ = 5</small></td><td>47.9 min</td><td>+7.8</td><td>0.73</td></tr></table>
           <p class="in" style="--i:3;margin:14px 0 0;font-size:20px;line-height:1.42;color:var(--sub)"><b>Baseline:</b> what a conventional navigation app would return.<br><b>Why this form:</b> the cost stays in time units and is never negative, so Dijkstra works correctly.</p>
         </div>
-        <div class="in" style="--i:2"><figure class="fig" data-file="routes_walk.jpg" style="height:390px;background:#0c1013"><img src="img/routes_walk.jpg" alt="Three walking routes from Hauptbahnhof to the Castle" onerror="this.parentNode.classList.add('empty')"></figure>
-          <div class="cap" style="margin-top:10px">Walking, Hauptbahnhof → Castle</div></div>
+        <div class="in" style="--i:2"><figure class="fig" data-file="routes_walk.jpg" style="height:390px;background:#0c1013"><img src="img/routes_walk.jpg" alt="Three walking routes from Hauptbahnhof to Schloss Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="cap" style="margin-top:10px">Walking, Hauptbahnhof → Schloss</div></div>
       </div>
       <div class="small in" style="--i:4;position:absolute;left:182px;bottom:36px">Placeholder scenic score (OSM road type) · 25 ms per route on the whole-city graph</div>
     </section>
@@ -272,8 +272,8 @@
       <div class="cols">
         <div class="in" style="--i:1"><h3>Limitations</h3><ul>
           <li>The scenic score is still a placeholder<span>It only uses the OSM road type.</span></li>
-          <li>Constant speeds ignore slope<span>Cycling up to the Castle counts as 15 km/h, like on flat ground.</span></li></ul>
-          <figure class="fig" data-file="routes_bike.jpg" style="height:286px;background:#0c1013"><img src="img/routes_bike.jpg" alt="Three cycling routes from Hauptbahnhof to the Castle" onerror="this.parentNode.classList.add('empty')"></figure></div>
+          <li>Constant speeds ignore slope<span>Cycling up to Schloss Heidelberg counts as 15 km/h, like on flat ground.</span></li></ul>
+          <figure class="fig" data-file="routes_bike.jpg" style="height:286px;background:#0c1013"><img src="img/routes_bike.jpg" alt="Three cycling routes from Hauptbahnhof to Schloss Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
         <div class="in" style="--i:3"><h3>Next steps</h3><ol>
           <li>Load the network into PostGIS<span>Parts 2 and 3 attach their values, and the real scenic score (0–1) replaces the placeholder.</span></li>
           <li>Choose routes with a detour limit + Pareto filtering<span>Instead of fixed λ values.</span></li>
@@ -344,7 +344,7 @@
               <tr><td>… in the last 2 years</td><td><b>71%</b></td><td>38%</td></tr>
               <tr><td>Footpaths covered</td><td>32%</td><td><b>82%</b></td></tr></table>
             <div class="fact key in" style="--i:2;margin-top:22px"><span class="mono">Decision</span><p style="color:var(--ink)">Look Around: recent, one camera system, always 360°. The drawback is low footpath coverage.</p></div>
-            <div class="small in" style="--i:2;margin-top:14px;font-size:16px">Old town and both Neckar banks, about 1 km² · covered = image within 15 m</div>
+            <div class="small in" style="--i:2;margin-top:14px;font-size:16px">Altstadt and both sides of the Neckar, about 1 km² · covered = image within 15 m</div>
           </div>
         </div>
         <div class="in" style="--i:1;margin-top:48px"><figure class="fig" data-file="same_spot.jpg" style="background:none;height:498px"><img src="img/same_spot.jpg" alt="The same spot at Alte Brücke in Look Around and Mapillary" onerror="this.parentNode.classList.add('empty')"></figure>
@@ -357,11 +357,11 @@
       <h2>Visual score: first results</h2>
       <div class="formula in" style="--i:1;display:block;padding:20px 34px"><div class="f" style="font-size:32px">V = 0.45·green + 0.20·sky + 0.20·water + 0.15·(1 − vehicles)</div></div>
       <div class="indent" style="display:grid;grid-template-columns:870px 1fr;gap:44px">
-        <div class="in" style="--i:2"><figure class="fig" data-file="three_places.jpg" style="background:none;height:458px"><img src="img/three_places.jpg" alt="Forest road, Neckar bank and Kornmarkt with their segmentation masks and scores" onerror="this.parentNode.classList.add('empty')"></figure>
+        <div class="in" style="--i:2"><figure class="fig" data-file="three_places.jpg" style="background:none;height:458px"><img src="img/three_places.jpg" alt="Forest road, Neckarufer and Kornmarkt with their segmentation masks and scores" onerror="this.parentNode.classList.add('empty')"></figure>
           <div class="small" style="margin-top:8px;font-size:16px">Detail of each panorama · Imagery © Apple (Look Around), accessed via streetlevel</div></div>
         <div>
           <div class="small leg3 in" style="--i:2"><span><i style="background:#2fbf71"></i>Green</span><span><i style="background:#9ccbe8"></i>Sky</span><span><i style="background:#2f6bff"></i>Water</span><span><i style="background:#ff8c3c"></i>Vehicles</span><span><i style="background:#3c424e"></i>Not counted</span></div>
-          <div class="fact in" style="--i:3"><div class="v" data-count="36">36</div><p>panoramas scored in the old town, 4 views each</p></div>
+          <div class="fact in" style="--i:3"><div class="v" data-count="36">36</div><p>panoramas scored in the Altstadt, 4 views each</p></div>
           <div class="fact in" style="--i:4"><div class="v">0.15 – 0.54</div><p>range of V. Inputs are pixel shares, averaged over the 4 views.</p></div>
         </div>
       </div>
@@ -371,7 +371,7 @@
       <div class="kick">Part 3 · Street-level images</div>
       <h2>Street images: limitations &amp; next steps</h2>
       <div class="indent" style="display:grid;grid-template-columns:1.1fr 1fr;gap:56px">
-        <div class="in" style="--i:1"><figure class="fig" data-file="footpath_gap.jpg" style="background:none;height:540px"><img src="img/footpath_gap.jpg" alt="Footpaths in the old town with and without Look Around images" onerror="this.parentNode.classList.add('empty')"></figure>
+        <div class="in" style="--i:1"><figure class="fig" data-file="footpath_gap.jpg" style="background:none;height:540px"><img src="img/footpath_gap.jpg" alt="Footpaths in the Altstadt with and without Look Around images" onerror="this.parentNode.classList.add('empty')"></figure>
           <div class="small leg3" style="margin-top:12px;font-size:17px;display:block"><span style="display:inline"><i style="background:#22b8dc"></i>Footpath with image</span> &emsp;<span style="display:inline"><i style="background:#ff5a87"></i>Footpath without image</span> &emsp;<span style="display:inline"><i style="background:#4a5062"></i>Road</span></div>
           <div class="small" style="font-size:15px;margin-top:4px">Streets and water © OpenStreetMap contributors</div></div>
         <div class="ln"><div class="cols" style="grid-template-columns:1fr;gap:26px;padding:0">
