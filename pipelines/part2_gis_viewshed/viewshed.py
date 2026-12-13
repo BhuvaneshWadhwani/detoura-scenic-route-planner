@@ -15,7 +15,9 @@ def run_viewshed(x, y, name, observer_height_m=2.0, max_distance_m=15000):
 
     x, y: observer position in config.CRS_METRIC (UTM metres).
     Output raster: config.VIEWSHED_DIR / f"{name}.tif", 255 = visible, 0 = hidden.
-    Note: the DEM is bare terrain, so buildings and trees do not block the view."""
+    Note: the Copernicus DEM is a surface model (includes treetops and buildings, averaged to 30 m).
+    In forest the observer stands at canopy level, so places with trees all around (such as the
+    Koenigstuhl summit) see almost nothing. Open viewpoints and forest edges work well."""
     config.VIEWSHED_DIR.mkdir(parents=True, exist_ok=True)
     out = config.VIEWSHED_DIR / f"{name}.tif"
     subprocess.run(

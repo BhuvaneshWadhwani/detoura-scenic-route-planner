@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recap</title><link rel="stylesheet" href="story.css"></head>
+<body><script src="story.js"></script><script>
+// "Three parts, one route network" (pptx slide 4). Canvas 1280 x 720; s = step an item appears in; focus = camera per step.
+Story.mount({
+  mark: 'DETŌURA',
+  title: 'Recap',
+  nodes: [
+    { s: 1, x: 30, y: 80, w: 360, h: 180, tag: 'P A R T  1', title: 'Where can we go?', lines: ['OpenStreetMap · OSMnx', '· NetworkX'] },
+    { s: 2, x: 30, y: 290, w: 360, h: 180, kind: 'info', tag: 'P A R T  2', title: 'What can we see?', lines: ['Urban Atlas · Sentinel-2', '· Copernicus DEM'] },
+    { s: 2, x: 30, y: 500, w: 360, h: 180, kind: 'info', tag: 'P A R T  3', title: 'What does it look like?', lines: ['Apple Look Around', '· SegFormer'] },
+    { s: 3, x: 590, y: 270, w: 270, h: 200, kind: 'hi', tag: 'E N R I C H E D', title: 'Route network', lines: ['distance · time', '· scenery'] },
+    { s: 4, x: 980, y: 130, w: 260, h: 100, title: 'Fastest' },
+    { s: 4, x: 980, y: 320, w: 260, h: 100, kind: 'ok', title: 'Balanced' },
+    { s: 4, x: 980, y: 510, w: 260, h: 100, kind: 'hi', title: 'Most scenic' },
+  ],
+  edges: [
+    { s: 3, d: 'M390 170C500 170 490 320 586 320', label: ['walk · cycle · drive', 'networks'], lx: 470, ly: 140 },
+    { s: 3, d: 'M390 380C480 380 500 370 586 370', tone: 'blue' },
+    { s: 3, d: 'M390 590C500 590 490 420 586 420', tone: 'blue', label: ['scenic score for', 'every road segment'], lx: 478, ly: 640 },
+    { s: 4, d: 'M860 330L976 185' },
+    { s: 4, d: 'M860 370H976' },
+    { s: 4, d: 'M860 410L976 555' },
+  ],
+  notes: [
+    { s: 4, x: 1110, y: 650, lines: ['route options'] },
+  ],
+  steps: [
+    { k: 'Part 1', t: 'Where can we go?', p: 'Part 1 builds the route network and generates routes on it, with OpenStreetMap, OSMnx and NetworkX.' },
+    { k: 'Parts 2 & 3', t: 'What can we see?', p: 'Part 2 looks geographically (Urban Atlas, Sentinel-2, Copernicus DEM); Part 3 at street level (Apple Look Around, SegFormer).' },
+    { k: 'Enriched network', t: 'One network with scenery', p: 'Part 1 gives separate networks for walking, cycling and driving; Parts 2 and 3 give a scenic score for every road segment. Together: distance, time and scenery.' },
+    { k: 'Route options', t: 'Fastest, balanced, most scenic', p: 'From the enriched network we generate route options, not just the shortest path.' },
+    { k: 'Summary', t: 'Three parts, one route network', p: 'Where we can go, plus what we can see, gives routes that trade travel time against scenery.' },
+  ],
+  focus: [[210, 170, 1.55], [210, 480, 1.3], [480, 380, 1.15], [960, 390, 1.3], null],
+});
+</script></body></html>

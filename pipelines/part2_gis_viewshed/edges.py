@@ -9,8 +9,9 @@ engine = create_engine(config.DATABASE_URL.replace("postgresql://", "postgresql+
 
 
 def load_edges() -> gpd.GeoDataFrame:
-    """Read Part 1's road segments (id + geometry), reprojected to the metric CRS."""
-    edges = gpd.read_postgis("SELECT id, geom FROM edges", engine, geom_col="geom")
+    """Read Part 1's road segments (edge_id + geometry), reprojected to the metric CRS."""
+    edges = gpd.read_postgis("SELECT id AS edge_id, geom FROM edges", engine,
+                             geom_col="geom", crs=config.CRS_WGS84)
     return edges.to_crs(config.CRS_METRIC)
 
 

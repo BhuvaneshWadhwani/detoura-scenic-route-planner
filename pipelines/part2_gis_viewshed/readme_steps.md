@@ -60,7 +60,7 @@ Rebuild only when `requirements.txt` or `Dockerfile` change.
 | `ndvi.py` | Step 2: `build_ndvi_raster()` · Step 3: `compute()` NDVI per road | prepare done, compute TODO |
 | `land_cover.py` | Step 2: `prepare_urban_atlas()` · Step 3: `compute()` land-cover shares per road | prepare done, compute TODO |
 | `viewshed.py` | `run_viewshed()` for one viewpoint · Step 3: viewpoints + `compute()` | run_viewshed done, rest TODO |
-| `edges.py` | Step 3: load Part 1's roads · Step 4: save to `edge_gis` | done (untested until Part 1 has data) |
+| `edges.py` | Step 3: load Part 1's roads · Step 4: save to `edge_gis` | loading tested with two temporary roads, saving untested |
 | `explore_datasets.ipynb` | **Exploration only**, not part of the app pipeline | done |
 | `requirements.txt`, `Dockerfile` | What gets installed in the Part 2 container | done |
 | `readme_steps.md` | This guide | |
@@ -79,7 +79,7 @@ Shared files outside my folder that matter to me:
 step 1  download_data.main()          raw data present?
 step 2  elevation.prepare_dem()       raw DEM        -> dem_heidelberg_utm.tif
         ndvi.build_ndvi_raster()      B04 + B08      -> ndvi_heidelberg.tif
-        land_cover.prepare_urban_atlas()  city gpkg  -> urban_atlas_heidelberg.gpkg
+        land_cover.prepare_urban_atlas()  city .fgb  -> urban_atlas_heidelberg.gpkg
 ------- `python run.py prepare` stops here -------
 step 3  edges.load_edges()            roads from Part 1 (DB table `edges`)
         edges.edge_buffers()          50 m buffer around each road
@@ -97,14 +97,15 @@ step 4  edges.save_indicators()       -> DB table `edge_gis`
 ```
 data/raw/part2/                       INPUTS (downloaded)
 ├── dem/copdem_n49_e008.tif           automatic (step 1)
-├── urban_atlas/<anything>/*.gpkg     manual, see section 5
-└── sentinel2/*_B04_10m.jp2, *_B08_10m.jp2   manual, see section 5
+├── urban_atlas/<anything>/*.fgb      manual, see section 5
+├── sentinel2/*_B04_10m.jp2, *_B08_10m.jp2   manual, see section 5
+└── pilot_osm.json                   automatic, only for the notebook's pilot study (OpenStreetMap)
 
 data/processed/part2/                 OUTPUTS (created by step 2 / notebook)
 ├── dem_heidelberg_utm.tif
 ├── ndvi_heidelberg.tif
 ├── urban_atlas_heidelberg.gpkg
-└── viewsheds/koenigstuhl.tif         from the notebook's viewshed test
+└── viewsheds/*.tif                   from the notebook's viewshed test
 ```
 
 Everything in `processed/` can be deleted and recreated by running step 2 again.
@@ -145,22 +146,37 @@ Result: a raster of 436 × 295 pixels, elevation 96–587 m (tested ✅).
   Mean over the study area: 0.56. Half the pixels have dense vegetation (> 0.6).
 
 ### Step 2c: prepare Urban Atlas (`land_cover.prepare_urban_atlas`)
-- Finds the `.gpkg`. Urban Atlas files contain a land-use layer and a "Boundary" layer; the code picks the land-use one.
+- Finds the `.fgb` file (FlatGeobuf, Urban Atlas **2021**, columns `code_2021` and `class_2021`).
 - Reads only polygons inside the study area. `bbox=` is reprojected automatically from lon/lat to the file's CRS (EPSG:3035).
-- Converts to EPSG:25832 and saves the clipped file.
-- `CLASS_GROUPS` at the top of `land_cover.py` says which Urban Atlas codes count as green / forest / water / built-up. **The codes must be checked against the real file**; the notebook prints this check.
-- Tested ✅ with a test file. Not yet tested with the real download.
+- Converts to EPSG:25832, cuts polygons at the study area border and saves the result.
+- `CLASS_GROUPS` at the top of `land_cover.py` says which Urban Atlas codes count as green / forest / water / built-up. In 2021, green urban areas are split into `14110` / `14120` / `14130` (public / private / unknown access). 2018 used a single `14100`.
+- **Decision:** open countryside counts as scenic, so arable land (`21000`) and pastures (`23000`) are part of `green_share`, together with parks.
+- Tested ✅ with the real file (1772 polygons), cross-checked against NDVI:
+
+  | Group | Area | Mean NDVI |
+  |---|---|---|
+  | Forest | 46.89 km² | 0.86 |
+  | Green (total) | 24.31 km² | 0.35 |
+  | – parks | 1.31 km² | 0.62 |
+  | – pastures | 7.44 km² | 0.43 |
+  | – arable land | 15.56 km² | 0.29 |
+  | Built-up | 25.47 km² | 0.40 |
+  | Water | 2.24 km² | 0.16 |
+
+- **Coverage gap:** the file covers 108 of 116 km². The north-west and south-west corners of the study area lie outside the Heidelberg urban area and have no land cover.
+- **Low NDVI on arable land** is probably because many fields are already harvested in mid-August. `ndvi_mean` will therefore rate farmland roads lower than `green_share` does.
+- **Not in any group:** sports areas (3.0 km²), roads, railways and a few small classes.
 
 ### Viewshed (`viewshed.run_viewshed`)
 - Runs `gdal_viewshed` on the prepared DEM for one observer point (x/y in UTM metres).
   - Observer 2 m above ground.
   - Looks up to 15 km.
 - Output raster: 255 = visible, 0 = hidden.
-- Tested ✅: from Königstuhl, 9% of the study area is visible.
-- **Limitation:** the DEM is bare terrain, so buildings and trees don't block the view. Mention this in the report.
+- Tested: from the open Philosophenweg it sees the old town, as expected ✅. From the Königstuhl summit, with trees all around, it sees almost nothing (0.1%) ⚠️. From the official viewpoint 250 m away it sees 46%, but not the old town.
+- **Limitation (for the report):** the Copernicus DEM is a *surface* model. It includes treetops and buildings, averaged to 30 m pixels. In forest, the observer stands at canopy level and the trees around them block the view, so places with trees all around are underestimated. Viewpoints at the edge of a forest work well (see the pilot study in the notebook, section 6).
 
 ### Steps 3–4: per-road values (later, needs Part 1)
-- `edges.load_edges()` reads Part 1's `edges` table and converts it to metres. `edge_buffers()` puts a 50 m buffer around each road.
+- `edges.load_edges()` reads Part 1's `edges` table (`id` becomes `edge_id`) and converts it to metres. `edge_buffers()` puts a 50 m buffer around each road.
 - Each module's `compute()` will return one row per road (`edge_id` + its columns). The TODO comments in each file say how.
 - `run.py` merges them on `edge_id`, and `edges.save_indicators()` writes them to `edge_gis`.
   The column names must match `db/init/01_schema.sql`.
@@ -181,6 +197,8 @@ It calls the same pipeline functions, so what you see is what the pipeline produ
 2. Open **http://localhost:8888** in your browser, then double-click `explore_datasets.ipynb`.
 3. Run everything with *Run → Run All Cells*.
 
+**Don't press Run in VS Code with your normal Windows Python.** It has no GDAL tools, and `/data` would mean `C:\data` instead of the repo's `data` folder. The first cell stops with "Wrong kernel" if that happens. Just looking at the saved results in VS Code is fine.
+
 **Stop it:** press `Ctrl + C` in the terminal (twice if asked).
 
 `--service-ports` opens port 8888. The empty token means no password; the port is only reachable from your own computer.
@@ -190,14 +208,19 @@ It calls the same pipeline functions, so what you see is what the pipeline produ
 | Section | Shows | Works now? |
 |---|---|---|
 | 1 Data status | which datasets are downloaded / missing | ✅ |
-| 2 DEM raw | the whole downloaded tile with the Heidelberg box in red | ✅ |
-| 3 DEM prepared | the clipped UTM DEM, elevation stats and histogram | ✅ |
-| 4 Viewshed | what's visible from Königstuhl, over the DEM | ✅ |
-| 5 Urban Atlas | columns, area per class, the CLASS_GROUPS check, map by scenic group | after download |
-| 6 NDVI | NDVI map, stats, histogram, share of dense vegetation | after download |
-| 7 Notes | write down your findings | |
+| 2 Elevation | the downloaded tile, a height map of Heidelberg, a 3D view, a cut through the valley | ✅ |
+| 3 Viewshed | what is visible from Philosophenweg and Königstuhl | ✅ |
+| 4 Land cover | all original classes, map and area of our groups | ✅ |
+| 5 Vegetation | NDVI map, and a check that NDVI and land cover agree | ✅ |
+| 6 Zoom in | the datasets up close around the old town, and a scoring test on three real streets, and a pilot study of all roads there with a scorecard | ✅ |
+| 7 What this means | what each road will get, and the limits of each dataset | ✅ |
+| 8 Summary figure | one picture of everything, for the project update | ✅ |
+| 9 My own notes | write down your findings | |
+| 10 Summary | what we found, limitations with possible solutions, next steps | ✅ |
 
-Sections 5 and 6 print "not downloaded yet" until the data is there. Nothing breaks.
+The figures are also saved as PNGs for slides in `data/processed/part2/figures/`.
+
+On a computer without the manual downloads, the land cover and vegetation sections print "not downloaded yet" or stay empty.
 
 Notebook outputs (images) make git diffs big. Before committing, use *Edit → Clear Outputs of All Cells*.
 
@@ -205,9 +228,9 @@ Notebook outputs (images) make git diffs big. Before committing, use *Edit → C
 
 ## 5. Manual downloads (one time)
 
-### Urban Atlas 2018
-1. Go to https://land.copernicus.eu/en/products/urban-atlas/urban-atlas-2018 and log in. A free EU Login account is enough.
-2. Find **Heidelberg** and download it. It's a zip, a few MB.
+### Urban Atlas 2021
+1. Go to https://browser.dataspace.copernicus.eu and log in (same account as Sentinel-2).
+2. In **Search**, look for `CLMS_UA_LCU_S2021_V025ha_DE522L1_HEIDELBERG_03035_V01_R01_20260831` and download it (about 15 MB).
 3. Unzip it into `data\raw\part2\urban_atlas\`. Subfolders are fine.
 4. Check: run `python download_data.py` (command in section 1). It should show `[ok] Urban Atlas`.
 
@@ -226,10 +249,11 @@ Notebook outputs (images) make git diffs big. Before committing, use *Edit → C
 
 ## 6. Today's test checklist
 
-- [x] DEM downloads, prepares (96–587 m), and the viewshed works
-- [ ] Urban Atlas downloaded → notebook section 5: classes look right, CLASS_GROUPS check says OK (or fix the codes)
-- [x] Sentinel-2 downloaded → notebook section 6: forest 0.83–0.91, town ~0.22, river negative
-- [ ] Notes written in notebook section 7
+- [x] DEM downloads and prepares (96–587 m)
+- [x] Viewshed runs: good from open viewpoints, almost blind where trees stand all around (see section 3)
+- [x] Urban Atlas 2021 downloaded → notebook section 4: classes look right, green codes corrected
+- [x] Sentinel-2 downloaded → notebook section 5: forest 0.83–0.91, town ~0.22, river negative
+- [ ] Notes written in notebook section 9
 
 ---
 

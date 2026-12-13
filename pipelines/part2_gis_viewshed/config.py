@@ -26,9 +26,11 @@ DEM_URL = ("https://copernicus-dem-30m.s3.amazonaws.com/"
            "Copernicus_DSM_COG_10_N49_00_E008_00_DEM/Copernicus_DSM_COG_10_N49_00_E008_00_DEM.tif")
 DEM_TIF = RAW / "dem" / "copdem_n49_e008.tif"
 
-# Urban Atlas 2018, Heidelberg. Manual download (needs EU Login). Any .gpkg in this folder is used.
+# Urban Atlas 2021, Heidelberg. Manual download (same Copernicus account as Sentinel-2).
+# The .fgb (FlatGeobuf) file in this folder is used; subfolders are fine.
 URBAN_ATLAS = RAW / "urban_atlas"
-URBAN_ATLAS_SOURCE = "https://land.copernicus.eu/en/products/urban-atlas/urban-atlas-2018 (city: Heidelberg)"
+URBAN_ATLAS_PRODUCT = "CLMS_UA_LCU_S2021_V025ha_DE522L1_HEIDELBERG_03035_V01_R01_20260831"
+URBAN_ATLAS_SOURCE = f"https://browser.dataspace.copernicus.eu (search for {URBAN_ATLAS_PRODUCT})"
 
 # Sentinel-2 L2A, bands B04 (red) + B08 (near infrared) at 10 m. Manual download (needs Copernicus account).
 SENTINEL2 = RAW / "sentinel2"

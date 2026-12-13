@@ -36,7 +36,7 @@ def check_manual(name, folder, pattern, source):
 def main():
     download(config.DEM_URL, config.DEM_TIF)
 
-    check_manual("Urban Atlas", config.URBAN_ATLAS, "*.gpkg", config.URBAN_ATLAS_SOURCE)
+    check_manual("Urban Atlas", config.URBAN_ATLAS, "*.fgb", config.URBAN_ATLAS_SOURCE)
 
     has_b04 = check_manual("Sentinel-2 B04", config.SENTINEL2, "*B04*10m*.jp2", config.SENTINEL2_SOURCE)
     has_b08 = check_manual("Sentinel-2 B08", config.SENTINEL2, "*B08*10m*.jp2", config.SENTINEL2_SOURCE)

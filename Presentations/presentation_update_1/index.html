@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DETŌURA · Project update 1</title>
+<!--
+  Project update 1. Same style as the proposal deck (layout after Alpine Descent's show.html,
+  github.com/KTFish/alpine-descent, Apache-2.0).
+
+  Open this file in a browser. → Space or click: next · ← or click on the left quarter: back · Home / End · F full screen.
+  Every slide shows everything by itself; only the recap flowchart is stepped through.
+
+  IMAGES TO ADD (save with exactly these names, they then appear by themselves):
+    img/network_walk.png              whole-city walking network
+    img/slide_routes_hbf_castle.png   Hauptbahnhof -> Castle, three routes
+  EDIT: theme.css (colours, fonts) · stories/pipeline.html (recap) · the <section class="slide …"> elements.
+-->
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root { --ease:cubic-bezier(.23,1,.32,1); }
+  html, body { margin:0; height:100%; overflow:hidden; background:#000; font:15px/1.5 var(--body); font-weight:300; -webkit-font-smoothing:antialiased; }
+  body.app, body.slides { background:var(--end); }
+  b { font-weight:700; }
+  /* ---------- slides: a 1600x900 stage scaled to the window, over the app */
+  #deck:focus { outline:none; }
+  #deck { position:fixed; inset:0; z-index:10; background:var(--mist);
+          }
+  #stage { position:absolute; left:50%; top:50%; width:1600px; height:900px; transform-origin:center; background:var(--slide); box-shadow:0 2px 30px rgba(0,0,0,.08); overflow:hidden; cursor:pointer; }
+  .slide { position:absolute; inset:0; padding:92px 120px 90px; box-sizing:border-box; color:var(--ink); background:var(--slide);
+           opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s .3s; }
+  .slide.on { opacity:1; visibility:inherit; transition:opacity .3s ease; }   /* inherit, not visible: a visible child would catch clicks through the hidden deck */
+  .slide .brand { position:absolute; left:120px; top:40px; display:flex; align-items:center; gap:12px; font:700 15px/1 var(--body); letter-spacing:.3px; }
+  .slide .brand i { width:22px; height:22px; background:var(--accent); display:inline-block; }
+  .slide .brand span { color:var(--mute); font-weight:300; }
+  .slide .no { position:absolute; right:120px; bottom:40px; font:700 15px/1 var(--body); font-variant-numeric:tabular-nums; color:var(--mute); }
+  .slide h2 { position:relative; margin:40px 0 44px; padding-left:62px; font:var(--head-weight) 58px/1.12 var(--head); letter-spacing:var(--head-track); max-width:1300px; }
+  .slide h2::before { content:""; position:absolute; left:0; top:30px; width:38px; height:7px; background:var(--accent); }
+  .slide ul { margin:0; padding:0 0 0 62px; list-style:none; max-width:1300px; }
+  .slide li { position:relative; font-size:30px; line-height:1.38; margin:0 0 22px; padding-left:34px; }
+  .slide li::before { content:""; position:absolute; left:0; top:19px; width:14px; height:4px; background:var(--ink); }
+  .slide .sub { color:var(--sub); }
+  /* title and statement: dark slides */
+  .slide.title, .slide.statement { background:var(--dark); color:var(--dark-fg); }
+  .slide.title { padding-top:250px; }
+  .slide.title .brand span, .slide.statement .brand span { color:var(--mute); }
+  .slide.title .bar { position:absolute; left:120px; top:200px; width:96px; height:12px; background:var(--accent); }
+  .slide.title h1 { margin:0 0 28px; font:var(--head-weight) 104px/1 var(--head); letter-spacing:var(--head-track); max-width:1360px; }
+  .slide.title p { margin:0; max-width:1100px; font-size:38px; line-height:1.3; opacity:.8; }
+  /* compare: two columns, the right one is the "after" */
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:60px; padding-left:62px; }
+  .cols > div { border-top:6px solid var(--line); padding-top:24px; }
+  .cols > div:last-child { border-top-color:var(--accent); }
+  .cols h3 { margin:0 0 20px; font:var(--head-weight) 36px/1.1 var(--head); }
+  .cols ul { padding:0; }
+  .cols li { font-size:26px; }
+  /* frame: a story page, full stage, with its own header and footer */
+  .slide.frame { padding:0; }
+  .slide.frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--paper); }
+  /* ===== Detoura (colours only from theme.css; the segmentation swatches match the image) ===== */
+  .kick { padding-left:62px; font:500 18px/1 var(--mono); letter-spacing:2.4px; text-transform:uppercase; color:var(--accent); }
+  .kick + h2 { margin-top:18px; }
+  .lead { margin:-18px 0 36px 62px; max-width:1180px; font-size:28px; line-height:1.4; color:var(--sub); }
+  .mono { font-family:var(--mono); letter-spacing:1.6px; text-transform:uppercase; }
+  .coord { position:absolute; right:120px; top:40px; font:500 15px/1 var(--mono); letter-spacing:1.5px; color:var(--mute); }
+  .slide .no { font-family:var(--mono); font-weight:500; }
+  .slide .brand i { border-radius:50%; }
+  .cap { font:500 14px/1.3 var(--mono); letter-spacing:1.6px; text-transform:uppercase; color:var(--mute); }
+
+  /* dark slides: Night with Fern */
+  .slide.title, .slide.closing, .slide.divider { background:var(--dark); color:var(--dark-fg); }
+  .slide.title .no, .slide.closing .no, .slide.divider .no, .slide.closing .brand span, .slide.divider .brand span { color:var(--dark-mute); }
+  .slide.closing .brand i, .slide.divider .brand i { background:var(--dark-accent); }
+  .slide.title .coord, .slide.closing .coord, .slide.divider .coord { color:var(--dark-mute); }
+  .slide.title { padding-top:290px; }
+  .slide.title .kick { position:absolute; left:120px; top:190px; padding:0; color:var(--dark-accent); }
+  .slide.title .bar { background:var(--dark-accent); top:240px; }
+  .slide.title h1, .slide.title p, .slide.title .modes { position:relative; }
+  .slide.title h1 { font-size:132px; letter-spacing:-2px; margin-bottom:16px; }
+  .slide.title p { color:var(--dark-sub); opacity:1; }
+  .slide.title .modes, .slide.closing .modes { margin-top:30px; font:500 19px/1 var(--mono); letter-spacing:4px; color:var(--dark-accent); }
+  .team { position:absolute; left:120px; bottom:60px; font-size:22px; line-height:1.5; color:var(--dark-sub); }
+  .team b { color:var(--dark-fg); font-weight:600; }
+
+  /* Heidelberg sketch map (illustrative) */
+  .hd { position:absolute; pointer-events:none; overflow:hidden; }
+  .hd.dark  { --m-line:var(--dark-line); --m-water:var(--water-d); --m-alt:var(--dark-mute); --m-route:var(--dark-accent); --m-bg:var(--dark); --m-text:var(--dark-sub); }
+  .hd.light { --m-line:var(--rule); --m-water:var(--water-l); --m-alt:var(--mute); --m-route:var(--accent); --m-bg:var(--slide); --m-text:var(--mute); }
+  .hd .contour { fill:none; stroke:var(--m-line); stroke-width:1.5; }
+  .hd .river { fill:none; stroke:var(--m-water); stroke-width:40; stroke-linecap:round; }
+  .hd .direct { fill:none; stroke:var(--m-alt); stroke-width:3; stroke-dasharray:10 10; }
+  .hd .fast { fill:none; stroke:var(--m-alt); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
+  .hd .road { fill:none; stroke:var(--m-route); stroke-width:12; stroke-linecap:round; stroke-linejoin:round; }
+  .hd .dots { fill:none; stroke:var(--m-bg); stroke-width:3.5; stroke-linecap:round; stroke-dasharray:0 16; }
+  .hd .wp { fill:var(--m-bg); stroke:var(--m-route); stroke-width:4; transform-box:fill-box; transform-origin:center; }
+  .hd .wp.end { fill:var(--m-route); stroke:var(--m-text); }
+  .hd .wp.start { fill:var(--m-text); stroke:var(--m-bg); }
+  .hd text { font:500 13px var(--mono); letter-spacing:2px; fill:var(--m-text); }
+  .hd text.water { font-style:italic; letter-spacing:6px; fill:var(--m-alt); }
+  .hd text.rl { font-weight:600; fill:var(--m-route); }
+  .hd text.al { fill:var(--m-alt); }
+  .slide.on .hd .draw { animation:draw 2.4s var(--ease) .25s both; }
+  .slide.on .hd .wp.pop { animation:pop .5s var(--ease) 1.6s both; }
+  .hd .pulse { fill:none; stroke:var(--m-route); stroke-width:3; transform-box:fill-box; transform-origin:center; animation:pulse 2s ease-out infinite; }
+  .slide.on .hd .fastg { animation:draw 1.6s var(--ease) .2s both; }
+  .hd .scenicg, .hd .scenicl { opacity:0; transition:opacity .4s; }
+  @keyframes draw { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  @keyframes pop { from { opacity:0; transform:scale(.3); } }
+  @keyframes pulse { from { opacity:.9; transform:scale(.6); } to { opacity:0; transform:scale(2.4); } }
+
+  /* section dividers */
+  .slide.divider { display:flex; flex-direction:column; justify-content:center; }
+  .slide.divider .num { font:600 200px/1 var(--mono); letter-spacing:-6px; color:var(--dark-accent); margin-bottom:26px; }
+  .slide.divider .kick { padding:0; color:var(--dark-accent); }
+  .slide.divider h1 { margin:16px 0 18px; font:var(--head-weight) 96px/1.05 var(--head); letter-spacing:var(--head-track); }
+  .slide.divider p { margin:0; font-size:34px; color:var(--dark-sub); }
+  .slide.divider .tools { margin-top:40px; font:500 18px/1 var(--mono); letter-spacing:3px; color:var(--dark-mute); }
+  .slide.divider .hd { right:-80px; top:120px; width:820px; }
+  /* cards and grids */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-left:62px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-left:62px; }
+  .card { background:var(--card); padding:30px 34px 32px; border-top:6px solid var(--accent); }
+  .card .mono { font-size:15px; color:var(--accent); font-weight:600; }
+  .card h3 { margin:12px 0 12px; font:var(--head-weight) 34px/1.12 var(--head); letter-spacing:-.5px; }
+  .card p { margin:0; font-size:24px; line-height:1.42; color:var(--sub); }
+  .card .use { margin-top:16px; padding-top:14px; border-top:1px solid var(--rule); }
+  /* split: text left, picture right */
+  .split { display:grid; grid-template-columns:1fr 1.12fr; gap:56px; align-items:start; }
+  .split h2 { margin-bottom:30px; }
+  .pic { margin-top:30px; }
+  .pic img { display:block; width:100%; }
+  .pic .cap { margin-top:14px; }
+  /* closing */
+  .slide.closing { display:flex; flex-direction:column; justify-content:center; padding-bottom:160px; }
+  .slide.closing .kick { padding:0; color:var(--dark-accent); margin-bottom:26px; }
+  .slide.closing h1 { position:relative; margin:0; font:var(--head-weight) 128px/1 var(--head); letter-spacing:-3px; }
+  .slide.closing p { position:relative; margin:18px 0 0; font-size:42px; color:var(--dark-accent); }
+  .slide.closing .team b:first-child { color:var(--dark-accent); }
+  @media (prefers-reduced-motion: reduce) { .hd .draw, .hd .wp, .hd .pulse { animation:none !important; } }
+
+  /* ===== new in update 1 ===== */
+  /* everything on a slide comes in by itself: no extra key presses. --i = order */
+  .slide.on .in { animation:rise .55s var(--ease) both; animation-delay:calc(.1s + var(--i,0) * .13s); }
+  @keyframes rise { from { opacity:0; transform:translateY(16px); } }
+  .slide.tightTop { padding-bottom:70px; }
+  .slide.tightTop h2 { margin-bottom:28px; font-size:52px; }
+  .slide.tightTop h2::before { top:26px; }
+  .indent { margin-left:62px; }
+
+  /* big facts */
+  .fact { border-top:1px solid var(--rule); padding:16px 0 15px; }
+  .fact .mono { display:block; font-size:15px; font-weight:600; color:var(--accent); margin-bottom:6px; }
+  .fact .v { font:var(--head-weight) 42px/1.1 var(--head); letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+  .fact p { margin:4px 0 0; font-size:21px; line-height:1.38; color:var(--sub); }
+  .fact.key { border-top:6px solid var(--accent); background:var(--card); padding:18px 24px 20px; margin-top:8px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+
+  /* figures; a figure whose file is missing shows which file to add */
+  .fig { position:relative; margin:0; background:#1a1a1a; overflow:hidden; }
+  .fig img { display:block; width:100%; height:100%; object-fit:contain; }
+  .fig.empty { background:var(--card); border:3px dashed var(--mute); box-sizing:border-box; display:grid; place-items:center; text-align:center; }
+  .fig.empty img { display:none; }
+  .fig.empty::after { content:"Image to be added" "\A" "img/" attr(data-file); white-space:pre; font:500 19px/1.8 var(--mono); color:var(--mute); }
+  .small { font-size:18px; line-height:1.4; color:var(--mute); }
+
+  /* formula */
+  .formula { margin:0 0 24px 62px; padding:22px 34px; background:var(--forest); color:var(--forest-fg); display:flex; align-items:center; justify-content:space-between; gap:40px; }
+  .formula .f { font:600 38px/1.2 var(--mono); letter-spacing:-1px; white-space:nowrap; }
+  .formula .w { font-size:20px; line-height:1.4; color:var(--forest-mute); } .formula .w b { color:var(--forest-fg); }
+
+  /* tables */
+  table.t { border-collapse:collapse; width:100%; font-size:23px; font-variant-numeric:tabular-nums; }
+  .t th { text-align:right; font:500 14px/1.3 var(--mono); letter-spacing:1.4px; text-transform:uppercase; color:var(--mute); padding:0 0 10px 12px; }
+  .t td { text-align:right; padding:13px 0 13px 12px; border-top:1px solid var(--rule); white-space:nowrap; }
+  .t th:first-child, .t td:first-child { text-align:left; padding-left:0; }
+  .t td:first-child { font-weight:600; } .t td small { display:block; font:500 14px/1.4 var(--mono); color:var(--mute); }
+
+  /* limitations and next steps */
+  .ln .cols { gap:70px; }
+  .ln .cols li { font-size:25px; line-height:1.36; margin-bottom:20px; padding-left:30px; }
+  .ln .cols li::before { top:16px; }
+  .ln .cols li span { display:block; font-size:21px; color:var(--sub); }
+  .ln .cols > div:last-child { border-top-color:var(--accent); }
+  .ln .cols ol { margin:0; padding:0; list-style:none; counter-reset:n; }
+  .ln .cols ol li { counter-increment:n; padding-left:58px; }
+  .ln .cols ol li::before { content:counter(n, decimal-leading-zero); background:none; width:auto; height:auto; top:5px; font:600 22px/1 var(--mono); color:var(--accent); }
+
+  /* four data maps */
+  .maps { display:grid; grid-template-columns:1fr 1fr; gap:18px 22px; }
+  .maps .fig { height:258px; } .maps .fig img { object-fit:cover; }
+  .maps b { display:block; font:var(--head-weight) 22px/1.2 var(--head); } .maps .m { margin-bottom:8px; }
+  .maps .small { font-size:16px; }
+  .key4 i { display:inline-block; width:11px; height:11px; margin:0 5px 0 0; } .key4 span { margin-right:11px; white-space:nowrap; }
+
+  /* merge slide */
+  .merge { width:calc(100% - 62px); display:block; margin:0 0 26px 62px; }
+  .merge .bx { fill:var(--card); } .merge .tp { fill:var(--accent); } .merge .mid { fill:var(--forest); } .merge .end { fill:var(--card); stroke:var(--accent); stroke-width:3; }
+  .merge .tag { font:600 15px var(--mono); letter-spacing:1.6px; fill:var(--accent); }
+  .merge .h { font:700 25px var(--head); fill:var(--ink); } .merge .d { font:400 18px var(--body); fill:var(--sub); }
+  .merge .lt .tag { fill:var(--forest-mute); } .merge .lt .h { fill:var(--forest-fg); } .merge .lt .d { fill:var(--forest-mute); }
+  .merge .ar { fill:none; stroke:var(--ink); stroke-width:3; stroke-dasharray:1; stroke-linecap:round; }
+  .slide.on .merge .ar { animation:dash .7s var(--ease) both; animation-delay:calc(.1s + var(--i) * .13s); }
+  @keyframes dash { from { stroke-dashoffset:1; opacity:0; } to { stroke-dashoffset:0; } }
+  .grid3 .card.sm { padding:22px 26px 24px; } .card.sm h3 { font-size:27px; margin:8px 0; } .card.sm p { font-size:21px; }
+  @media (prefers-reduced-motion: reduce) { .slide.on .in, .slide.on .merge .ar { animation:none !important; } }
+</style>
+</head>
+<body class="slides">
+<div id="deck">
+  <div id="stage">
+    <section class="slide title">
+      <svg class="hd dark" style="left:640px;top:150px;width:960px" viewBox="0 0 800 600" aria-hidden="true"><ellipse class="contour" cx="330" cy="62" rx="270" ry="72"/><ellipse class="contour" cx="330" cy="62" rx="185" ry="46"/><ellipse class="contour" cx="330" cy="62" rx="100" ry="22"/><ellipse class="contour" cx="700" cy="540" rx="230" ry="84"/><ellipse class="contour" cx="700" cy="540" rx="155" ry="54"/><ellipse class="contour" cx="700" cy="540" rx="80" ry="26"/><path class="river" d="M-40 266C150 246 300 256 420 244S650 214 840 224"/><text class="water" x="715" y="196" text-anchor="middle">NECKAR</text><path class="direct" d="M110 336L640 384"/><text class="al" x="372" y="392" text-anchor="middle" transform="rotate(5.2 372 392)">DIRECT LINE</text><g class="draw"><path class="road" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/><path class="dots" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/></g><circle class="wp pop" cx="360" cy="136" r="10"/><text x="360" y="112" text-anchor="middle">PHILOSOPHENWEG</text><circle class="wp start" cx="110" cy="336" r="12"/><text x="110" y="376" text-anchor="middle">BISMARCKPLATZ</text><circle class="wp end" cx="640" cy="384" r="15"/><text x="640" y="428" text-anchor="middle">SCHLOSS</text></svg>
+      <div class="coord">49.4093° N  8.6935° E  →  49.4106° N  8.7153° E</div>
+      <div class="kick">Project update 1 · Heidelberg</div>
+      <div class="bar"></div>
+      <h1>DETŌURA</h1>
+      <p>A Scenic Route Planner</p>
+      <div class="modes">WALK · CYCLE · DRIVE · EXPLORE</div>
+      <div class="team"><b>Anastasiia Khitrova</b> · <b>Bhuvanesh Wadhwani</b> · <b>Artur Zavistovskyi</b></div>
+    </section>
+
+    <!-- RECAP: the flowchart from the proposal. Text: stories/pipeline.html -->
+    <section class="slide frame" data-src="stories/pipeline.html" data-title="Recap"></section>
+
+    <!-- ===== 01 NETWORK ===== -->
+    <section class="slide tightTop">
+      <div class="split" style="grid-template-columns:1fr 1.15fr">
+        <div>
+          <div class="kick">01 · Where can we go?</div>
+          <h2>Route network: data &amp; decisions</h2>
+          <div class="indent">
+            <div class="fact in" style="--i:1"><span class="mono">Study area</span><div class="v"><span data-count="108.7">108.7</span> km²</div><p>All of Heidelberg, official OpenStreetMap boundary</p></div>
+            <div class="fact in pair" style="--i:2">
+              <div><span class="mono">Walking network</span><div class="v" data-count="54400">54,400</div><p>edges · 20,292 nodes</p></div>
+              <div><span class="mono">Cycling network</span><div class="v" data-count="33523">33,523</div><p>edges · 13,628 nodes</p></div>
+            </div>
+            <div class="fact key in" style="--i:3"><span class="mono">Decision: walk first, then bike</span>
+              <div class="v">18× fewer edges by car</div><p>Within 800 m of Marktplatz: 2,996 walking edges, only 167 driving edges. Driving stays an extension.</p></div>
+          </div>
+        </div>
+        <div class="in" style="--i:2;margin-top:14px"><figure class="fig" data-file="network_walk.png" style="height:650px"><img src="img/network_walk.png" alt="Walking network of the whole city of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="cap" style="margin-top:12px">Walking network, whole city · OpenStreetMap via OSMnx</div></div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="kick">01 · Where can we go?</div>
+      <h2>Scenic-aware routing: first results</h2>
+      <div class="formula in" style="--i:1"><div class="f">cost = travel_time · (1 + λ · (1 − S))</div>
+        <div class="w"><b>S</b> = scenic score of the road, 0 to 1<br><b>λ</b> = how much scenery matters</div></div>
+      <div class="split indent" style="grid-template-columns:1fr 1.35fr;gap:44px">
+        <div>
+          <table class="t in" style="--i:2"><tr><th>Route</th><th>Time</th><th>Extra</th><th>Scenic</th></tr>
+            <tr><td>Fastest<small>λ = 0 · baseline</small></td><td>40.1 min</td><td>—</td><td>0.55</td></tr>
+            <tr><td>Balanced<small>λ = 2</small></td><td>44.0 min</td><td>+3.9</td><td>0.69</td></tr>
+            <tr><td>Most scenic<small>λ = 5</small></td><td>47.9 min</td><td>+7.8</td><td>0.73</td></tr></table>
+          <p class="in" style="--i:3;margin:14px 0 0;font-size:20px;line-height:1.42;color:var(--sub)"><b>Baseline:</b> what a conventional navigation app would return.<br><b>Why this form:</b> the cost stays in time units and is never negative, so Dijkstra works correctly.</p>
+        </div>
+        <div class="in" style="--i:2"><figure class="fig" data-file="slide_routes_hbf_castle.png" style="height:432px"><img src="img/slide_routes_hbf_castle.png" alt="Three routes from Hauptbahnhof to the Castle: fastest, balanced and most scenic" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="cap" style="margin-top:10px">Hauptbahnhof → Castle · three routes</div></div>
+      </div>
+      <div class="small in" style="--i:4;position:absolute;left:182px;bottom:36px">Placeholder scenic score (OSM road type) · 25 ms per route on the whole-city graph</div>
+    </section>
+
+    <section class="slide ln">
+      <div class="kick">01 · Where can we go?</div>
+      <h2>Network: limitations &amp; next steps</h2>
+      <div class="cols">
+        <div class="in" style="--i:1"><h3>Limitations</h3><ul>
+          <li>The scenic score is still a placeholder<span>It only uses the OSM road type.</span></li>
+          <li>Constant speeds ignore slope<span>This matters most for cycling.</span></li>
+          <li>The public Overpass API is unreliable<span>So we save snapshots of the data.</span></li></ul></div>
+        <div class="in" style="--i:3"><h3>Next steps</h3><ol>
+          <li>Load the network into PostGIS<span>Parts 2 and 3 can then attach their scores.</span></li>
+          <li>Plug in the real scenic score<span>Normalised to 0–1 for every edge.</span></li>
+          <li>Choose routes with a detour limit + Pareto filtering<span>Instead of fixed λ values.</span></li>
+          <li>Make speeds depend on slope<span>With the elevation model from Part 2.</span></li></ol></div>
+      </div>
+    </section>
+
+    <!-- ===== 02 GIS AND VIEWSHED ===== -->
+    <section class="slide tightTop">
+      <div class="split" style="grid-template-columns:1fr 1.5fr;gap:50px">
+        <div>
+          <div class="kick">02 · What can we see?</div>
+          <h2>Four map layers, all working</h2>
+          <div class="indent">
+            <div class="fact in" style="--i:1"><span class="mono">Copernicus DEM · 30 m</span><p>Elevation, and the views calculated from it</p></div>
+            <div class="fact in" style="--i:2"><span class="mono">Urban Atlas 2021</span><p>Forest, parks, fields, water and built-up areas</p></div>
+            <div class="fact in" style="--i:3"><span class="mono">Sentinel-2 · 10 m</span><p>How green it is (NDVI), from 13 August 2026</p></div>
+            <div class="fact key in" style="--i:4"><span class="mono">Why we need all of them</span><p style="color:var(--ink)">The riverside road has little vegetation, but <b>45% of its surroundings is water</b>. One layer alone would miss that.</p></div>
+          </div>
+        </div>
+        <div class="maps" style="margin-top:6px">
+          <div class="in" style="--i:1"><div class="m"><b>How high is it?</b><span class="small">Green = low, white = high</span></div><figure class="fig" data-file="elevation.jpg" style=""><img src="img/elevation.jpg" alt="Elevation map of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
+          <div class="in" style="--i:2"><div class="m"><b>What can I see?</b><span class="small">Orange = visible from Philosophenweg</span></div><figure class="fig" data-file="views.jpg" style=""><img src="img/views.jpg" alt="Area visible from Philosophenweg" onerror="this.parentNode.classList.add('empty')"></figure></div>
+          <div class="in" style="--i:3"><div class="m"><b>What is on the ground?</b><span class="small key4"><span><i style="background:#15803d"></i>Forest</span><span><i style="background:#e54c8b"></i>Built-up</span><span><i style="background:#c49016"></i>Parks, fields</span><span><i style="background:#2f8cef"></i>Water</span></span></div><figure class="fig" data-file="landcover.jpg" style=""><img src="img/landcover.jpg" alt="Land cover map of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
+          <div class="in" style="--i:4"><div class="m"><b>How green is it?</b><span class="small">Bright = dense vegetation</span></div><figure class="fig" data-file="vegetation.jpg" style=""><img src="img/vegetation.jpg" alt="Vegetation map of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="split" style="grid-template-columns:1.25fr 1fr;gap:50px">
+        <div>
+          <div class="kick">02 · What can we see?</div>
+          <h2>Tested on the old town first</h2>
+          <div class="indent">
+            <div class="pair in" style="--i:1;margin-bottom:22px">
+              <div class="fact"><div class="v" data-count="607">607</div><p>road pieces, and every one got its values</p></div>
+              <div class="fact"><div class="v">5 of 9</div><p>checks passed, with limits set before testing</p></div>
+            </div>
+            <table class="t in" style="--i:2"><tr><th>Road</th><th>Mostly</th><th>NDVI</th><th>View*</th></tr>
+              <tr><td>Hauptstraße</td><td>93% built-up</td><td>0.24</td><td>3.0%</td></tr>
+              <tr><td>Riverside road</td><td>45% water</td><td>0.18</td><td>2.7%</td></tr>
+              <tr><td>Philosophenweg</td><td>80% forest</td><td>0.70</td><td>15.1%</td></tr></table>
+            <div class="small in" style="--i:2;margin-top:8px">* Share of the study area visible from the middle of the road</div>
+            <div class="fact key in" style="--i:3;margin-top:22px"><span class="mono">Does it match reality?</span><p style="color:var(--ink)">Yes, in the open: <b>11 of 11</b> known views were correct, and official viewpoints see <b>4.1×</b> as much as a normal road.</p></div>
+          </div>
+        </div>
+        <div style="margin-top:2px">
+          <div class="in" style="--i:2"><b style="font:700 22px/1.2 var(--head)">How green is each road?</b><figure class="fig" data-file="roads_green.jpg" style="height:312px;margin:6px 0 14px"><img src="img/roads_green.jpg" alt="Old town roads coloured by vegetation" onerror="this.parentNode.classList.add('empty')"></figure></div>
+          <div class="in" style="--i:3"><b style="font:700 22px/1.2 var(--head)">How much can I see from it?</b><figure class="fig" data-file="roads_view.jpg" style="height:312px;margin-top:6px"><img src="img/roads_view.jpg" alt="Old town roads coloured by visible area" onerror="this.parentNode.classList.add('empty')"></figure></div>
+          <div class="cap" style="margin-top:8px;font-size:12px">Roads © OpenStreetMap contributors</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide ln">
+      <div class="kick">02 · What can we see?</div>
+      <h2>GIS &amp; views: limitations &amp; next steps</h2>
+      <div class="cols">
+        <div class="in" style="--i:1"><h3>Limitations</h3><ul>
+          <li>Trees block the view<span>The elevation data includes treetops. We will mark forest roads as “view uncertain”.</span></li>
+          <li>Only one viewpoint per road<span>We will test three points on long roads.</span></li>
+          <li>7% of the area has no land cover data<span>We will store “no data” instead of 0.</span></li>
+          <li>“Scenic” is not tested with people yet<span>We could ask about 10 people to rank a few roads.</span></li></ul></div>
+        <div class="in" style="--i:3"><h3>Next steps</h3><ol>
+          <li>Move the tested method into the pipeline<span>It currently runs in a notebook.</span></li>
+          <li>Extend the data to the full city boundary<span>Our test box misses the outer edges of the city.</span></li>
+          <li>Run it on the real network from Part 1<span>Estimated at about 3 hours for our current area.</span></li>
+          <li>Check the result on a map<span>Including a flat area in the west.</span></li></ol></div>
+      </div>
+    </section>
+
+    <!-- ===== 03 SEGMENTATION: placeholder, details to follow. Replace this slide (3 slides max, like the other parts). ===== -->
+    <section class="slide divider">
+      <svg class="hd dark" style="right:-60px;top:150px;width:760px" viewBox="0 0 800 600" aria-hidden="true">
+        <ellipse class="contour" cx="420" cy="300" rx="360" ry="190"/><ellipse class="contour" cx="420" cy="300" rx="260" ry="134"/>
+        <ellipse class="contour" cx="420" cy="300" rx="160" ry="80"/><ellipse class="contour" cx="420" cy="300" rx="70" ry="32"/></svg>
+      <div class="num">03</div>
+      <div class="kick">Part 3</div>
+      <h1>What does it look like?</h1>
+      <p>Street-level imagery &amp; segmentation</p>
+      <div class="tools">DETAILS TO BE ADDED</div>
+    </section>
+
+    <!-- ===== NEXT STEPS FOR THE PROJECT ===== -->
+    <section class="slide tightTop">
+      <div class="kick">Looking ahead</div>
+      <h2>Next: merge the three parts, then scale up</h2>
+      <svg class="merge" viewBox="0 0 1298 380" aria-label="Parts 1, 2 and 3 merge into one scored network, which is then scaled up to all of Heidelberg">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+        <g class="in" style="--i:1"><rect class="bx" x="0" y="0" width="370" height="108"/><rect class="tp" x="0" y="0" width="6" height="108"/><text class="tag" x="28" y="32">PART 1</text><text class="h" x="28" y="63">Route network</text><text class="d" x="28" y="90">Travel time for every road</text></g>
+        <g class="in" style="--i:2"><rect class="bx" x="0" y="136" width="370" height="108"/><rect class="tp" x="0" y="136" width="6" height="108"/><text class="tag" x="28" y="168">PART 2</text><text class="h" x="28" y="199">GIS &amp; views</text><text class="d" x="28" y="226">Green, water, height, views</text></g>
+        <g class="in" style="--i:3"><rect class="bx" x="0" y="272" width="370" height="108"/><rect class="tp" x="0" y="272" width="6" height="108"/><text class="tag" x="28" y="304">PART 3</text><text class="h" x="28" y="335">Street images</text><text class="d" x="28" y="362">What it looks like on the street</text></g>
+        <path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 54C440 54 440 160 492 160"/><path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 190H492"/><path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 326C440 326 440 220 492 220"/>
+        <g class="in lt" style="--i:5"><rect class="mid" x="502" y="105" width="330" height="170"/><text class="tag" x="532" y="148">MERGE</text><text class="h" x="532" y="186">One scored network</text><text class="d" x="532" y="217">One scenic score per road,</text><text class="d" x="532" y="241">stored in PostGIS</text></g>
+        <path class="ar" style="--i:6" pathLength="1" marker-end="url(#ah)" d="M842 190H954"/>
+        <g class="in lt" style="--i:7"><rect class="end" x="964" y="105" width="334" height="170"/><text class="tag" x="994" y="148">SCALE UP</text><text class="h" x="994" y="186">All of Heidelberg</text><text class="d" x="994" y="217">108.7 km², fastest, balanced</text><text class="d" x="994" y="241">and most scenic routes</text></g>
+      </svg>
+      <div class="grid3">
+        <div class="card sm in" style="--i:5"><span class="mono">01 · Merge</span><h3>Same roads, same area</h3><p>All parts attach their values to the edges from Part 1.</p></div>
+        <div class="card sm in" style="--i:6"><span class="mono">02 · Agree</span><h3>One scenic score</h3><p>Decide together how much each value counts.</p></div>
+        <div class="card sm in" style="--i:7"><span class="mono">03 · Scale up</span><h3>The whole city</h3><p>Run everything on the full network and compare the routes.</p></div>
+      </div>
+    </section>
+
+    <section class="slide closing">
+      <svg class="hd dark" style="left:820px;top:190px;width:780px" viewBox="0 0 800 600" aria-hidden="true"><ellipse class="contour" cx="330" cy="62" rx="270" ry="72"/><ellipse class="contour" cx="330" cy="62" rx="185" ry="46"/><ellipse class="contour" cx="330" cy="62" rx="100" ry="22"/><ellipse class="contour" cx="700" cy="540" rx="230" ry="84"/><ellipse class="contour" cx="700" cy="540" rx="155" ry="54"/><ellipse class="contour" cx="700" cy="540" rx="80" ry="26"/><path class="river" d="M-40 266C150 246 300 256 420 244S650 214 840 224"/><text class="water" x="715" y="196" text-anchor="middle">NECKAR</text><g class="draw"><path class="road" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/><path class="dots" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/></g><circle class="wp pop" cx="360" cy="136" r="10"/><text x="360" y="112" text-anchor="middle">PHILOSOPHENWEG</text><circle class="wp start" cx="110" cy="336" r="12"/><text x="110" y="376" text-anchor="middle">BISMARCKPLATZ</text><circle class="pulse" cx="640" cy="384" r="16"/><circle class="wp end" cx="640" cy="384" r="15"/><text x="640" y="428" text-anchor="middle">SCHLOSS</text></svg>
+      <div class="coord">49.4106° N  8.7153° E</div>
+      <div class="kick">Arrived · Schloss Heidelberg</div>
+      <h1>Thank you.</h1>
+      <p>Questions?</p>
+      <div class="team"><b>DETŌURA</b> · A Scenic Route Planner<br><b>Anastasiia Khitrova</b> · <b>Bhuvanesh Wadhwani</b> · <b>Artur Zavistovskyi</b></div>
+    </section>
+  </div>
+</div>
+<script>
+const BRAND = 'DETŌURA <span>· A Scenic Route Planner</span>';       // top-left of plain slides
+const stage = document.getElementById('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slides = [...stage.querySelectorAll('.slide')];
+let cur = -1;
+slides.forEach((s, i) => s.classList.contains('frame') || s.insertAdjacentHTML('beforeend',
+  (s.matches('.title') ? '' : `<div class="brand"><i></i>${BRAND}</div>`) + `<div class="no">${i + 1} / ${slides.length}</div>`));
+const isFrame = s => !!s?.classList.contains('frame');
+const win = s => s.querySelector('iframe')?.contentWindow;
+
+function countUp(root) {              // [data-count] figures run up from 0 when their slide opens
+  if (reduce) return;
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, dec = (el.dataset.count.split('.')[1] || '').length;
+    const fmt = v => v.toLocaleString('en', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const t0 = performance.now(), run = t => { const k = Math.max(0, Math.min(1, (t - t0) / 900));
+      el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  });
+}
+function show(i, fromBehind = false) {
+  const from = cur; cur = Math.max(0, Math.min(slides.length - 1, i));
+  if (from === cur) return;
+  slides.forEach((s, j) => { s.classList.toggle('on', j === cur); if (Math.abs(j - cur) <= 1) loadFrame(s); });
+  const s = slides[cur];
+  history.replaceState(null, '', '#' + (cur + 1));   // F5 stays on the same slide
+  if (isFrame(s)) frameGo(s, fromBehind ? 'last' : 'first'); else countUp(s);
+}
+// The recap flowchart is a page in an iframe. They talk by postMessage, so this also works from file://.
+function loadFrame(s) {
+  if (!isFrame(s) || s.querySelector('iframe')) return;
+  const f = Object.assign(document.createElement('iframe'), { src: s.dataset.src, title: s.dataset.title, tabIndex: -1 });
+  f.addEventListener('load', () => { if (s.dataset.go) win(s).postMessage({ storyGo: s.dataset.go }, '*'); });
+  s.append(f);
+}
+function frameGo(s, where) { s.dataset.go = where; win(s)?.postMessage({ storyGo: where }, '*'); }
+function step(dir) {
+  const s = slides[cur];
+  if (isFrame(s) && win(s)) return win(s).postMessage({ storyKey: dir > 0 ? 'ArrowRight' : 'ArrowLeft' }, '*');  // answers atEdge at its ends
+  show(cur + dir, dir < 0);
+}
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.atEdge) show(cur + (d.atEdge === 'end' ? 1 : -1), d.atEdge === 'start');
+  if (d.deckKey) onKey({ key: d.deckKey, preventDefault() {} });   // keys pressed inside the flowchart
+});
+function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(-50%, -50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+stage.addEventListener('click', e => step(e.clientX < innerWidth * 0.25 ? -1 : 1));   // left quarter = back
+function onKey(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); step(1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); step(-1); }
+  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+}
+addEventListener('keydown', onKey);
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
