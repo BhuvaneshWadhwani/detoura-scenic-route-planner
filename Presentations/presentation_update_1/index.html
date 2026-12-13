@@ -11,9 +11,6 @@
   Open this file in a browser. → Space or click: next · ← or click on the left quarter: back · Home / End · F full screen.
   Every slide shows everything by itself; only the recap flowchart is stepped through.
 
-  IMAGES TO ADD (save with exactly these names, they then appear by themselves):
-    img/network_walk.png              whole-city walking network
-    img/slide_routes_hbf_castle.png   Hauptbahnhof -> Castle, three routes
   EDIT: theme.css (colours, fonts) · stories/pipeline.html (recap) · the <section class="slide …"> elements.
 -->
 <link rel="stylesheet" href="theme.css">
@@ -185,11 +182,15 @@
   .ln .cols ol li { counter-increment:n; padding-left:58px; }
   .ln .cols ol li::before { content:counter(n, decimal-leading-zero); background:none; width:auto; height:auto; top:5px; font:600 22px/1 var(--mono); color:var(--accent); }
 
-  /* four data maps */
-  .maps { display:grid; grid-template-columns:1fr 1fr; gap:18px 22px; }
-  .maps .fig { height:258px; } .maps .fig img { object-fit:cover; }
-  .maps b { display:block; font:var(--head-weight) 22px/1.2 var(--head); } .maps .m { margin-bottom:8px; }
-  .maps .small { font-size:16px; }
+  /* part 2 */
+  .lc { padding:0 0 27px; } .lc div { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px; font-size:23px; } .lc b { font:var(--head-weight) 25px/1.2 var(--head); } .lc span { color:var(--sub); font-size:21px; white-space:nowrap; } .lc i { display:block; height:34px; }
+  .veg { margin-top:12px; font-size:21px; color:var(--sub); } .veg b { margin-right:6px; font:var(--head-weight) 32px/1.1 var(--head); color:var(--ink); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:12px; font-size:19px; } .two .fig { margin-bottom:8px; } .two .fig img { object-fit:cover; } .two b { font:var(--head-weight) 28px/1 var(--head); }
+  .street { border-top:1px solid var(--rule); padding:14px 0 20px; }
+  .street h3 { margin:0 0 10px; font:var(--head-weight) 27px/1.2 var(--head); }
+  .bar { display:flex; gap:3px; height:38px; } .bar i { font:600 17px/38px var(--mono); color:#fff; text-align:center; }
+  .ln .cols p { margin:0; font-size:23px; line-height:1.4; color:var(--sub); } .tightTop.ln .cols h3 { font-size:28px; margin-bottom:12px; } .tightTop.ln .cols > div { padding-top:16px; } .tightTop.ln .cols li { font-size:23px; margin-bottom:10px; }
+  .leg3 { display:flex; flex-wrap:wrap; gap:8px 20px; margin-bottom:22px; } .leg3 i { display:inline-block; width:14px; height:14px; margin-right:8px; }
   .key4 i { display:inline-block; width:11px; height:11px; margin:0 5px 0 0; } .key4 span { margin-right:11px; white-space:nowrap; }
 
   /* merge slide */
@@ -201,7 +202,6 @@
   .merge .ar { fill:none; stroke:var(--ink); stroke-width:3; stroke-dasharray:1; stroke-linecap:round; }
   .slide.on .merge .ar { animation:dash .7s var(--ease) both; animation-delay:calc(.1s + var(--i) * .13s); }
   @keyframes dash { from { stroke-dashoffset:1; opacity:0; } to { stroke-dashoffset:0; } }
-  .grid3 .card.sm { padding:22px 26px 24px; } .card.sm h3 { font-size:27px; margin:8px 0; } .card.sm p { font-size:21px; }
   @media (prefers-reduced-motion: reduce) { .slide.on .in, .slide.on .merge .ar { animation:none !important; } }
 </style>
 </head>
@@ -215,7 +215,7 @@
       <div class="bar"></div>
       <h1>DETŌURA</h1>
       <p>A Scenic Route Planner</p>
-      <div class="modes">WALK · CYCLE · DRIVE · EXPLORE</div>
+      <div class="modes">WALK · BIKE · DRIVE</div>
       <div class="team"><b>Anastasiia Khitrova</b> · <b>Bhuvanesh Wadhwani</b> · <b>Artur Zavistovskyi</b></div>
     </section>
 
@@ -226,7 +226,7 @@
     <section class="slide tightTop">
       <div class="split" style="grid-template-columns:1fr 1.15fr">
         <div>
-          <div class="kick">01 · Where can we go?</div>
+          <div class="kick">Part 1 · Route network</div>
           <h2>Route network: data &amp; decisions</h2>
           <div class="indent">
             <div class="fact in" style="--i:1"><span class="mono">Study area</span><div class="v"><span data-count="108.7">108.7</span> km²</div><p>All of Heidelberg, official OpenStreetMap boundary</p></div>
@@ -238,13 +238,17 @@
               <div class="v">18× fewer edges by car</div><p>Within 800 m of Marktplatz: 2,996 walking edges, only 167 driving edges. Driving stays an extension.</p></div>
           </div>
         </div>
-        <div class="in" style="--i:2;margin-top:14px"><figure class="fig" data-file="network_walk.png" style="height:650px"><img src="img/network_walk.png" alt="Walking network of the whole city of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure>
-          <div class="cap" style="margin-top:12px">Walking network, whole city · OpenStreetMap via OSMnx</div></div>
+        <div style="margin-top:6px">
+          <div class="in" style="--i:1"><figure class="fig" data-file="network_walk.jpg" style="height:448px;background:#0c1013"><img src="img/network_walk.jpg" alt="Walking network of the whole city of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure>
+            <div class="cap" style="margin:8px 0 14px">Walking network, whole city · OpenStreetMap via OSMnx</div></div>
+          <div class="in" style="--i:3"><figure class="fig" data-file="walk_bike_drive.jpg" style="height:222px;background:#0c1013"><img src="img/walk_bike_drive.jpg" alt="Walking, cycling and driving networks around Marktplatz" onerror="this.parentNode.classList.add('empty')"></figure>
+            <div class="cap" style="margin-top:8px">The same 800 m around Marktplatz</div></div>
+        </div>
       </div>
     </section>
 
     <section class="slide tightTop">
-      <div class="kick">01 · Where can we go?</div>
+      <div class="kick">Part 1 · Route network</div>
       <h2>Scenic-aware routing: first results</h2>
       <div class="formula in" style="--i:1"><div class="f">cost = travel_time · (1 + λ · (1 − S))</div>
         <div class="w"><b>S</b> = scenic score of the road, 0 to 1<br><b>λ</b> = how much scenery matters</div></div>
@@ -256,23 +260,22 @@
             <tr><td>Most scenic<small>λ = 5</small></td><td>47.9 min</td><td>+7.8</td><td>0.73</td></tr></table>
           <p class="in" style="--i:3;margin:14px 0 0;font-size:20px;line-height:1.42;color:var(--sub)"><b>Baseline:</b> what a conventional navigation app would return.<br><b>Why this form:</b> the cost stays in time units and is never negative, so Dijkstra works correctly.</p>
         </div>
-        <div class="in" style="--i:2"><figure class="fig" data-file="slide_routes_hbf_castle.png" style="height:432px"><img src="img/slide_routes_hbf_castle.png" alt="Three routes from Hauptbahnhof to the Castle: fastest, balanced and most scenic" onerror="this.parentNode.classList.add('empty')"></figure>
-          <div class="cap" style="margin-top:10px">Hauptbahnhof → Castle · three routes</div></div>
+        <div class="in" style="--i:2"><figure class="fig" data-file="routes_walk.jpg" style="height:390px;background:#0c1013"><img src="img/routes_walk.jpg" alt="Three walking routes from Hauptbahnhof to the Castle" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="cap" style="margin-top:10px">Walking, Hauptbahnhof → Castle</div></div>
       </div>
       <div class="small in" style="--i:4;position:absolute;left:182px;bottom:36px">Placeholder scenic score (OSM road type) · 25 ms per route on the whole-city graph</div>
     </section>
 
     <section class="slide ln">
-      <div class="kick">01 · Where can we go?</div>
+      <div class="kick">Part 1 · Route network</div>
       <h2>Network: limitations &amp; next steps</h2>
       <div class="cols">
         <div class="in" style="--i:1"><h3>Limitations</h3><ul>
           <li>The scenic score is still a placeholder<span>It only uses the OSM road type.</span></li>
-          <li>Constant speeds ignore slope<span>This matters most for cycling.</span></li>
-          <li>The public Overpass API is unreliable<span>So we save snapshots of the data.</span></li></ul></div>
+          <li>Constant speeds ignore slope<span>Cycling up to the Castle counts as 15 km/h, like on flat ground.</span></li></ul>
+          <figure class="fig" data-file="routes_bike.jpg" style="height:286px;background:#0c1013"><img src="img/routes_bike.jpg" alt="Three cycling routes from Hauptbahnhof to the Castle" onerror="this.parentNode.classList.add('empty')"></figure></div>
         <div class="in" style="--i:3"><h3>Next steps</h3><ol>
-          <li>Load the network into PostGIS<span>Parts 2 and 3 can then attach their scores.</span></li>
-          <li>Plug in the real scenic score<span>Normalised to 0–1 for every edge.</span></li>
+          <li>Load the network into PostGIS<span>Parts 2 and 3 attach their values, and the real scenic score (0–1) replaces the placeholder.</span></li>
           <li>Choose routes with a detour limit + Pareto filtering<span>Instead of fixed λ values.</span></li>
           <li>Make speeds depend on slope<span>With the elevation model from Part 2.</span></li></ol></div>
       </div>
@@ -280,106 +283,128 @@
 
     <!-- ===== 02 GIS AND VIEWSHED ===== -->
     <section class="slide tightTop">
-      <div class="split" style="grid-template-columns:1fr 1.5fr;gap:50px">
+      <div class="kick">Part 2 · GIS &amp; viewshed</div>
+      <h2>Land cover in the study area</h2>
+      <div class="indent" style="display:grid;grid-template-columns:850px 1fr;gap:48px">
+        <div class="in" style="--i:1"><figure class="fig" data-file="land_cover.jpg" style="background:none;height:576px"><img src="img/land_cover.jpg" alt="Land cover map of Heidelberg: forest in the east, built-up areas and fields in the west" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small" style="margin-top:10px;font-size:16px">Urban Atlas 2021, grouped into five types · dark corners: no data</div></div>
+        <div><div class="lc in" style="--i:2"><div><b>Forest</b><span>46.9 km² · 43%</span></div><i style="width:100.0%;background:#15803d"></i></div><div class="lc in" style="--i:3"><div><b>Built-up</b><span>25.5 km² · 24%</span></div><i style="width:54.4%;background:#e54c8b"></i></div><div class="lc in" style="--i:4"><div><b>Parks and fields</b><span>24.3 km² · 22%</span></div><i style="width:51.8%;background:#c49016"></i></div><div class="lc in" style="--i:5"><div><b>Water</b><span>2.2 km² · 2%</span></div><i style="width:4.7%;background:#2f8cef"></i></div><div class="lc in" style="--i:6"><div><b>Other (roads, sports)</b><span>9.3 km² · 9%</span></div><i style="width:19.8%;background:#666"></i></div></div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="kick">Part 2 · GIS &amp; viewshed</div>
+      <h2>Surroundings of three roads</h2>
+      <div class="indent" style="display:grid;grid-template-columns:1.32fr 1fr;gap:44px">
+        <div class="in" style="--i:1"><figure class="fig" data-file="three_streets.jpg" style="height:447px"><img src="img/three_streets.jpg" alt="Philosophenweg, riverside road and Hauptstraße, each with its 50 metre zone coloured by land cover" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small key4" style="margin-top:14px"><span><i style="background:#15803d"></i>Forest</span><span><i style="background:#e54c8b"></i>Built-up</span><span><i style="background:#2f8cef"></i>Water</span><span><i style="background:#c49016"></i>Parks, fields</span><span><i style="background:#666"></i>Other</span></div>
+          <p style="margin:14px 0 0;font-size:24px;line-height:1.4"><b>Bright zone: 50 m buffer on each side.</b> The riverside road has the lowest vegetation value, but 45% of its buffer is water. One dataset alone is not enough.</p></div>
         <div>
-          <div class="kick">02 · What can we see?</div>
-          <h2>Four map layers, all working</h2>
+          <div class="street in" style="--i:2"><h3>Philosophenweg</h3><div class="bar"><i style="width:80%;background:#15803d">80%</i><i style="width:18%;background:#e54c8b">18%</i><i style="width:2%;background:#666"></i></div><div class="veg"><b>0.70</b> vegetation (NDVI)</div></div>
+          <div class="street in" style="--i:3"><h3>Riverside road</h3><div class="bar"><i style="width:45%;background:#2f8cef">45%</i><i style="width:41%;background:#e54c8b">41%</i><i style="width:14%;background:#666">14%</i></div><div class="veg"><b>0.18</b> vegetation (NDVI)</div></div>
+          <div class="street in" style="--i:4"><h3>Hauptstraße</h3><div class="bar"><i style="width:93%;background:#e54c8b">93%</i><i style="width:7%;background:#666"></i></div><div class="veg"><b>0.24</b> vegetation (NDVI)</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide tightTop ln">
+      <div class="kick">Part 2 · GIS &amp; viewshed</div>
+      <h2>Elevation model and viewshed</h2>
+      <div class="indent" style="display:grid;grid-template-columns:800px 1fr;gap:44px">
+        <div>
+          <div class="in" style="--i:1"><img src="img/view_3d.jpg" alt="3D terrain of Heidelberg. Orange marks everything visible from Philosophenweg." style="display:block;width:100%">
+            <div class="small" style="font-size:16px;margin-top:6px"><i style="display:inline-block;width:13px;height:13px;background:#ff9a3c;margin-right:8px"></i>Visible from Philosophenweg (white triangle) · heights stretched 2.5×</div></div>
+          <div class="pair in" style="--i:2;margin-top:24px">
+            <div class="fact"><div class="v" style="color:#ff9a3c">19%</div><p>of the study area visible from Philosophenweg</p></div>
+            <div class="fact"><div class="v">3%</div><p>visible from the middle of Hauptstraße</p></div></div>
+        </div>
+        <div><div class="cols" style="grid-template-columns:1fr;gap:20px;padding:0">
+          <div class="in" style="--i:3;border-top-color:var(--line)"><h3>Limitation: choice of viewpoint</h3>
+            <div class="two"><div><figure class="fig" data-file="summit.jpg" style="background:none;height:148px"><img src="img/summit.jpg" alt="Almost nothing is visible from the summit" onerror="this.parentNode.classList.add('empty')"></figure><b>0.1%</b> Königstuhl</div>
+              <div><figure class="fig" data-file="viewpoint.jpg" style="background:none;height:148px"><img src="img/viewpoint.jpg" alt="Large parts of the plain are visible from the viewpoint" onerror="this.parentNode.classList.add('empty')"></figure><b style="color:#ff9a3c">46%</b> 240 m away</div></div>
+            <p>Treetops in the model block the view on the summit. We currently use one point per road.</p></div>
+          <div class="in" style="--i:4"><h3>Next steps</h3><ol>
+            <li>Test several points per road</li>
+            <li>Extend to the city boundary and run on Part 1’s network</li></ol></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ===== 03 STREET IMAGES ===== source: presentation_artur/README.md -->
+    <section class="slide tightTop">
+      <div class="split" style="grid-template-columns:1fr 1.25fr;gap:50px">
+        <div>
+          <div class="kick">Part 3 · Street-level images</div>
+          <h2>Image source: Apple Look Around</h2>
           <div class="indent">
-            <div class="fact in" style="--i:1"><span class="mono">Copernicus DEM · 30 m</span><p>Elevation, and the views calculated from it</p></div>
-            <div class="fact in" style="--i:2"><span class="mono">Urban Atlas 2021</span><p>Forest, parks, fields, water and built-up areas</p></div>
-            <div class="fact in" style="--i:3"><span class="mono">Sentinel-2 · 10 m</span><p>How green it is (NDVI), from 13 August 2026</p></div>
-            <div class="fact key in" style="--i:4"><span class="mono">Why we need all of them</span><p style="color:var(--ink)">The riverside road has little vegetation, but <b>45% of its surroundings is water</b>. One layer alone would miss that.</p></div>
+            <table class="t in" style="--i:1;font-size:22px"><tr><th></th><th>Look Around</th><th>Mapillary</th></tr>
+              <tr><td>Images</td><td>5,020</td><td>25,629</td></tr>
+              <tr><td>360° images</td><td><b>100%</b></td><td>14%</td></tr>
+              <tr><td>Roads covered</td><td>75%</td><td><b>85%</b></td></tr>
+              <tr><td>… in the last 2 years</td><td><b>71%</b></td><td>38%</td></tr>
+              <tr><td>Footpaths covered</td><td>32%</td><td><b>82%</b></td></tr></table>
+            <div class="fact key in" style="--i:2;margin-top:22px"><span class="mono">Decision</span><p style="color:var(--ink)">Look Around: recent, one camera system, always 360°. The drawback is low footpath coverage.</p></div>
+            <div class="small in" style="--i:2;margin-top:14px;font-size:16px">Old town and both Neckar banks, about 1 km² · covered = image within 15 m</div>
           </div>
         </div>
-        <div class="maps" style="margin-top:6px">
-          <div class="in" style="--i:1"><div class="m"><b>How high is it?</b><span class="small">Green = low, white = high</span></div><figure class="fig" data-file="elevation.jpg" style=""><img src="img/elevation.jpg" alt="Elevation map of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
-          <div class="in" style="--i:2"><div class="m"><b>What can I see?</b><span class="small">Orange = visible from Philosophenweg</span></div><figure class="fig" data-file="views.jpg" style=""><img src="img/views.jpg" alt="Area visible from Philosophenweg" onerror="this.parentNode.classList.add('empty')"></figure></div>
-          <div class="in" style="--i:3"><div class="m"><b>What is on the ground?</b><span class="small key4"><span><i style="background:#15803d"></i>Forest</span><span><i style="background:#e54c8b"></i>Built-up</span><span><i style="background:#c49016"></i>Parks, fields</span><span><i style="background:#2f8cef"></i>Water</span></span></div><figure class="fig" data-file="landcover.jpg" style=""><img src="img/landcover.jpg" alt="Land cover map of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
-          <div class="in" style="--i:4"><div class="m"><b>How green is it?</b><span class="small">Bright = dense vegetation</span></div><figure class="fig" data-file="vegetation.jpg" style=""><img src="img/vegetation.jpg" alt="Vegetation map of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
+        <div class="in" style="--i:1;margin-top:48px"><figure class="fig" data-file="same_spot.jpg" style="background:none;height:498px"><img src="img/same_spot.jpg" alt="The same spot at Alte Brücke in Look Around and Mapillary" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small" style="margin-top:12px;font-size:16px">Same spot at Alte Brücke, images within 30 m. Imagery © Apple (Look Around), accessed via streetlevel · © Mapillary contributors, CC BY-SA 4.0</div></div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="kick">Part 3 · Street-level images</div>
+      <h2>Visual score: first results</h2>
+      <div class="formula in" style="--i:1;display:block;padding:20px 34px"><div class="f" style="font-size:32px">V = 0.45·green + 0.20·sky + 0.20·water + 0.15·(1 − vehicles)</div></div>
+      <div class="indent" style="display:grid;grid-template-columns:870px 1fr;gap:44px">
+        <div class="in" style="--i:2"><figure class="fig" data-file="three_places.jpg" style="background:none;height:458px"><img src="img/three_places.jpg" alt="Forest road, Neckar bank and Kornmarkt with their segmentation masks and scores" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small" style="margin-top:8px;font-size:16px">Detail of each panorama · Imagery © Apple (Look Around), accessed via streetlevel</div></div>
+        <div>
+          <div class="small leg3 in" style="--i:2"><span><i style="background:#2fbf71"></i>Green</span><span><i style="background:#9ccbe8"></i>Sky</span><span><i style="background:#2f6bff"></i>Water</span><span><i style="background:#ff8c3c"></i>Vehicles</span><span><i style="background:#3c424e"></i>Not counted</span></div>
+          <div class="fact in" style="--i:3"><div class="v" data-count="36">36</div><p>panoramas scored in the old town, 4 views each</p></div>
+          <div class="fact in" style="--i:4"><div class="v">0.15 – 0.54</div><p>range of V. Inputs are pixel shares, averaged over the 4 views.</p></div>
         </div>
       </div>
     </section>
 
     <section class="slide tightTop">
-      <div class="split" style="grid-template-columns:1.25fr 1fr;gap:50px">
-        <div>
-          <div class="kick">02 · What can we see?</div>
-          <h2>Tested on the old town first</h2>
-          <div class="indent">
-            <div class="pair in" style="--i:1;margin-bottom:22px">
-              <div class="fact"><div class="v" data-count="607">607</div><p>road pieces, and every one got its values</p></div>
-              <div class="fact"><div class="v">5 of 9</div><p>checks passed, with limits set before testing</p></div>
-            </div>
-            <table class="t in" style="--i:2"><tr><th>Road</th><th>Mostly</th><th>NDVI</th><th>View*</th></tr>
-              <tr><td>Hauptstraße</td><td>93% built-up</td><td>0.24</td><td>3.0%</td></tr>
-              <tr><td>Riverside road</td><td>45% water</td><td>0.18</td><td>2.7%</td></tr>
-              <tr><td>Philosophenweg</td><td>80% forest</td><td>0.70</td><td>15.1%</td></tr></table>
-            <div class="small in" style="--i:2;margin-top:8px">* Share of the study area visible from the middle of the road</div>
-            <div class="fact key in" style="--i:3;margin-top:22px"><span class="mono">Does it match reality?</span><p style="color:var(--ink)">Yes, in the open: <b>11 of 11</b> known views were correct, and official viewpoints see <b>4.1×</b> as much as a normal road.</p></div>
-          </div>
-        </div>
-        <div style="margin-top:2px">
-          <div class="in" style="--i:2"><b style="font:700 22px/1.2 var(--head)">How green is each road?</b><figure class="fig" data-file="roads_green.jpg" style="height:312px;margin:6px 0 14px"><img src="img/roads_green.jpg" alt="Old town roads coloured by vegetation" onerror="this.parentNode.classList.add('empty')"></figure></div>
-          <div class="in" style="--i:3"><b style="font:700 22px/1.2 var(--head)">How much can I see from it?</b><figure class="fig" data-file="roads_view.jpg" style="height:312px;margin-top:6px"><img src="img/roads_view.jpg" alt="Old town roads coloured by visible area" onerror="this.parentNode.classList.add('empty')"></figure></div>
-          <div class="cap" style="margin-top:8px;font-size:12px">Roads © OpenStreetMap contributors</div>
-        </div>
+      <div class="kick">Part 3 · Street-level images</div>
+      <h2>Street images: limitations &amp; next steps</h2>
+      <div class="indent" style="display:grid;grid-template-columns:1.1fr 1fr;gap:56px">
+        <div class="in" style="--i:1"><figure class="fig" data-file="footpath_gap.jpg" style="background:none;height:540px"><img src="img/footpath_gap.jpg" alt="Footpaths in the old town with and without Look Around images" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small leg3" style="margin-top:12px;font-size:17px;display:block"><span style="display:inline"><i style="background:#22b8dc"></i>Footpath with image</span> &emsp;<span style="display:inline"><i style="background:#ff5a87"></i>Footpath without image</span> &emsp;<span style="display:inline"><i style="background:#4a5062"></i>Road</span></div>
+          <div class="small" style="font-size:15px;margin-top:4px">Streets and water © OpenStreetMap contributors</div></div>
+        <div class="ln"><div class="cols" style="grid-template-columns:1fr;gap:26px;padding:0">
+          <div class="in" style="--i:2;border-top-color:var(--line)"><h3>Limitations</h3><ul>
+            <li>Only 32% of footpaths have images<span>Walking is our main travel mode.</span></li>
+            <li>Distant forest is not counted as green<span>The model labels wooded hills as “mountain”.</span></li></ul></div>
+          <div class="in" style="--i:3"><h3>Next steps</h3><ol>
+            <li>Attach V to the walking network<span>Nearest edge within 30 m.</span></li>
+            <li>Handle edges without images<span>Satellite values or Mapillary 360° images.</span></li>
+            <li>Extend to the whole city<span>One panorama every 25–50 m.</span></li></ol></div>
+        </div></div>
       </div>
-    </section>
-
-    <section class="slide ln">
-      <div class="kick">02 · What can we see?</div>
-      <h2>GIS &amp; views: limitations &amp; next steps</h2>
-      <div class="cols">
-        <div class="in" style="--i:1"><h3>Limitations</h3><ul>
-          <li>Trees block the view<span>The elevation data includes treetops. We will mark forest roads as “view uncertain”.</span></li>
-          <li>Only one viewpoint per road<span>We will test three points on long roads.</span></li>
-          <li>7% of the area has no land cover data<span>We will store “no data” instead of 0.</span></li>
-          <li>“Scenic” is not tested with people yet<span>We could ask about 10 people to rank a few roads.</span></li></ul></div>
-        <div class="in" style="--i:3"><h3>Next steps</h3><ol>
-          <li>Move the tested method into the pipeline<span>It currently runs in a notebook.</span></li>
-          <li>Extend the data to the full city boundary<span>Our test box misses the outer edges of the city.</span></li>
-          <li>Run it on the real network from Part 1<span>Estimated at about 3 hours for our current area.</span></li>
-          <li>Check the result on a map<span>Including a flat area in the west.</span></li></ol></div>
-      </div>
-    </section>
-
-    <!-- ===== 03 SEGMENTATION: placeholder, details to follow. Replace this slide (3 slides max, like the other parts). ===== -->
-    <section class="slide divider">
-      <svg class="hd dark" style="right:-60px;top:150px;width:760px" viewBox="0 0 800 600" aria-hidden="true">
-        <ellipse class="contour" cx="420" cy="300" rx="360" ry="190"/><ellipse class="contour" cx="420" cy="300" rx="260" ry="134"/>
-        <ellipse class="contour" cx="420" cy="300" rx="160" ry="80"/><ellipse class="contour" cx="420" cy="300" rx="70" ry="32"/></svg>
-      <div class="num">03</div>
-      <div class="kick">Part 3</div>
-      <h1>What does it look like?</h1>
-      <p>Street-level imagery &amp; segmentation</p>
-      <div class="tools">DETAILS TO BE ADDED</div>
     </section>
 
     <!-- ===== NEXT STEPS FOR THE PROJECT ===== -->
     <section class="slide tightTop">
-      <div class="kick">Looking ahead</div>
-      <h2>Next: merge the three parts, then scale up</h2>
-      <svg class="merge" viewBox="0 0 1298 380" aria-label="Parts 1, 2 and 3 merge into one scored network, which is then scaled up to all of Heidelberg">
+      <div class="kick">Project</div>
+      <h2>Next steps: merge and scale up</h2>
+      <svg class="merge" style="margin-top:90px" viewBox="0 0 1298 380" aria-label="Parts 1, 2 and 3 merge into one scored network, which is then scaled up to all of Heidelberg">
         <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
         <g class="in" style="--i:1"><rect class="bx" x="0" y="0" width="370" height="108"/><rect class="tp" x="0" y="0" width="6" height="108"/><text class="tag" x="28" y="32">PART 1</text><text class="h" x="28" y="63">Route network</text><text class="d" x="28" y="90">Travel time for every road</text></g>
         <g class="in" style="--i:2"><rect class="bx" x="0" y="136" width="370" height="108"/><rect class="tp" x="0" y="136" width="6" height="108"/><text class="tag" x="28" y="168">PART 2</text><text class="h" x="28" y="199">GIS &amp; views</text><text class="d" x="28" y="226">Green, water, height, views</text></g>
-        <g class="in" style="--i:3"><rect class="bx" x="0" y="272" width="370" height="108"/><rect class="tp" x="0" y="272" width="6" height="108"/><text class="tag" x="28" y="304">PART 3</text><text class="h" x="28" y="335">Street images</text><text class="d" x="28" y="362">What it looks like on the street</text></g>
+        <g class="in" style="--i:3"><rect class="bx" x="0" y="272" width="370" height="108"/><rect class="tp" x="0" y="272" width="6" height="108"/><text class="tag" x="28" y="304">PART 3</text><text class="h" x="28" y="335">Street images</text><text class="d" x="28" y="362">Visual score from images</text></g>
         <path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 54C440 54 440 160 492 160"/><path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 190H492"/><path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 326C440 326 440 220 492 220"/>
         <g class="in lt" style="--i:5"><rect class="mid" x="502" y="105" width="330" height="170"/><text class="tag" x="532" y="148">MERGE</text><text class="h" x="532" y="186">One scored network</text><text class="d" x="532" y="217">One scenic score per road,</text><text class="d" x="532" y="241">stored in PostGIS</text></g>
         <path class="ar" style="--i:6" pathLength="1" marker-end="url(#ah)" d="M842 190H954"/>
         <g class="in lt" style="--i:7"><rect class="end" x="964" y="105" width="334" height="170"/><text class="tag" x="994" y="148">SCALE UP</text><text class="h" x="994" y="186">All of Heidelberg</text><text class="d" x="994" y="217">108.7 km², fastest, balanced</text><text class="d" x="994" y="241">and most scenic routes</text></g>
       </svg>
-      <div class="grid3">
-        <div class="card sm in" style="--i:5"><span class="mono">01 · Merge</span><h3>Same roads, same area</h3><p>All parts attach their values to the edges from Part 1.</p></div>
-        <div class="card sm in" style="--i:6"><span class="mono">02 · Agree</span><h3>One scenic score</h3><p>Decide together how much each value counts.</p></div>
-        <div class="card sm in" style="--i:7"><span class="mono">03 · Scale up</span><h3>The whole city</h3><p>Run everything on the full network and compare the routes.</p></div>
-      </div>
     </section>
 
     <section class="slide closing">
       <svg class="hd dark" style="left:820px;top:190px;width:780px" viewBox="0 0 800 600" aria-hidden="true"><ellipse class="contour" cx="330" cy="62" rx="270" ry="72"/><ellipse class="contour" cx="330" cy="62" rx="185" ry="46"/><ellipse class="contour" cx="330" cy="62" rx="100" ry="22"/><ellipse class="contour" cx="700" cy="540" rx="230" ry="84"/><ellipse class="contour" cx="700" cy="540" rx="155" ry="54"/><ellipse class="contour" cx="700" cy="540" rx="80" ry="26"/><path class="river" d="M-40 266C150 246 300 256 420 244S650 214 840 224"/><text class="water" x="715" y="196" text-anchor="middle">NECKAR</text><g class="draw"><path class="road" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/><path class="dots" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/></g><circle class="wp pop" cx="360" cy="136" r="10"/><text x="360" y="112" text-anchor="middle">PHILOSOPHENWEG</text><circle class="wp start" cx="110" cy="336" r="12"/><text x="110" y="376" text-anchor="middle">BISMARCKPLATZ</text><circle class="pulse" cx="640" cy="384" r="16"/><circle class="wp end" cx="640" cy="384" r="15"/><text x="640" y="428" text-anchor="middle">SCHLOSS</text></svg>
       <div class="coord">49.4106° N  8.7153° E</div>
-      <div class="kick">Arrived · Schloss Heidelberg</div>
       <h1>Thank you.</h1>
       <p>Questions?</p>
       <div class="team"><b>DETŌURA</b> · A Scenic Route Planner<br><b>Anastasiia Khitrova</b> · <b>Bhuvanesh Wadhwani</b> · <b>Artur Zavistovskyi</b></div>
