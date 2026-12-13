@@ -11,3 +11,6 @@ __pycache__/
 
 # Mapillary access token (personal, never commit)
 street_level/mapillary_token.txt
+
+# Personal slide brief (not for the repo)
+street_level/presentation/
