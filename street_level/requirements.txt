@@ -1,0 +1,41 @@
+# Python 3.12, CPU only (Windows 11)
+# 1) CPU build of PyTorch:
+#    pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+# 2) streetlevel WITHOUT its Mapy.cz dependency pyfrpc (needs a C++ compiler on Windows, not used for Look Around):
+#    pip install --no-deps streetlevel==0.13.0
+# 3) everything else:
+#    pip install -r requirements.txt
+
+# streetlevel runtime dependencies (minus pyfrpc)
+aiohttp
+bd09convertor
+coordinatesconverter
+cython
+protobuf>4
+pycryptodome
+pyequilib
+pyexiv2
+requests
+scipy
+
+# imagery + segmentation
+pillow
+pillow-heif
+transformers
+huggingface_hub
+tqdm
+
+# GIS + maps
+numpy
+pandas
+geopandas
+shapely
+pyproj
+osmnx
+folium
+matplotlib
+
+# notebook
+jupyter
+nbconvert
+ipykernel

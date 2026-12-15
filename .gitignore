@@ -9,3 +9,15 @@ data/processed/*
 !data/**/.gitkeep
 .ipynb_checkpoints/
 cache/
+
+# Street-level visual analysis (Artur)
+street_level/.venv/
+street_level/cache/
+*.heic
+*.HEIC
+
+# Mapillary access token (personal, never commit)
+street_level/mapillary_token.txt
+
+# Personal slide brief (not for the repo)
+street_level/presentation/

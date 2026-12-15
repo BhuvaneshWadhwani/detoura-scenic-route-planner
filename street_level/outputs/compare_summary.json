@@ -1,0 +1,27 @@
+{
+  "images in study area": {
+    "Look Around": 5020,
+    "Mapillary": 25629
+  },
+  "road / footpath coverage %": {
+    "Look Around": "75 / 32",
+    "Mapillary": "85 / 82"
+  },
+  "landmarks with image ≤ 50 m": {
+    "Look Around": "6 / 11",
+    "Mapillary": "10 / 11"
+  },
+  "V per place (Look Around / Mapillary)": {
+    "Altstadt": "0.39 / 0.21",
+    "Forest": "0.54 / 0.45",
+    "Near water": "0.46 / 0.37"
+  },
+  "median model confidence": {
+    "Look Around": 0.897,
+    "Mapillary": 0.924
+  },
+  "measured criteria won": {
+    "Mapillary": 6,
+    "Look Around": 3
+  }
+}
