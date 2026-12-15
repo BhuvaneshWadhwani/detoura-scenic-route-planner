@@ -1,0 +1,25 @@
+/* THE THEME: Detoura's palette, dark version. Every colour and font of the deck and the recap lives here. */
+@import url('fonts/fonts.css');
+:root {
+  --head: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;  /* headings */
+  --body: Inter, "Helvetica Neue", Arial, sans-serif;            /* text */
+  --mono: "JetBrains Mono", Consolas, monospace;                 /* labels, kickers, coordinates */
+  --ink: #F4F0E8; --sub: #CFCBBF; --mute: #9AA39B;               /* main text · body text · muted text */
+  --sage-text: #A9B8A8;                                          /* secondary text in sage */
+  --paper: #0F1813; --panel: #0F1813; --card: #1C2C23;           /* recap background · its panel · boxes */
+  --line: rgba(244,240,232,.2); --rule: rgba(244,240,232,.18);   /* thin lines */
+  --accent: #86BF93; --on-accent: #0F1813;                       /* Fern · dark text on it */
+  --accent2: #A9B8A8;                                            /* second colour in the recap */
+  --hatch: #86BF93;                                              /* hatching on highlighted boxes */
+  --forest: #2F6B45; --forest-fg: #F4F0E8; --forest-mute: #D9E6DB;   /* filled green boxes and the text on them */
+  --k-ok: #21402D; --k-warn: #1C2C23; --k-info: #1A2823; --k-hi: #21402D; --k-deny: #1C2C23;   /* recap box fills */
+  --s0: #6F8072; --s1: #86BF93; --s2: #2F6B45;
+  --slide: #0F1813; --mist: #080D0A;                             /* slide background · behind the slide */
+  --dark: #14231C; --dark-fg: #F4F0E8;                           /* title, divider and closing slides */
+  --dark-sub: #C9C4B8; --dark-mute: #8E938D;
+  --dark-accent: #86BF93; --on-dark-accent: #14231C;
+  --dark-line: rgba(244,240,232,.16);
+  --water-l: rgba(134,191,147,.16); --water-d: rgba(134,191,147,.13);
+  --end: #0F1813;
+  --head-weight: 700; --head-track: -1.2px;                      /* heading weight and letter-spacing */
+}

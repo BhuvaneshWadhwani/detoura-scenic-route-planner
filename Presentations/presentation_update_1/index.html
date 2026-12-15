@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DETŌURA · Project update 1</title>
+<!--
+  Project update 1. Same style as the proposal deck (layout after Alpine Descent's show.html,
+  github.com/KTFish/alpine-descent, Apache-2.0).
+
+  Open this file in a browser. → Space or click: next · ← or click on the left quarter: back · Home / End · F full screen.
+  Every slide shows everything by itself; only the recap flowchart is stepped through.
+
+  EDIT: theme.css (colours, fonts) · stories/pipeline.html (recap) · the <section class="slide …"> elements.
+-->
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root { --ease:cubic-bezier(.23,1,.32,1); }
+  html, body { margin:0; height:100%; overflow:hidden; background:#000; font:15px/1.5 var(--body); font-weight:300; -webkit-font-smoothing:antialiased; }
+  body.app, body.slides { background:var(--end); }
+  b { font-weight:700; }
+  /* ---------- slides: a 1600x900 stage scaled to the window, over the app */
+  #deck:focus { outline:none; }
+  #deck { position:fixed; inset:0; z-index:10; background:var(--mist);
+          }
+  #stage { position:absolute; left:50%; top:50%; width:1600px; height:900px; transform-origin:center; background:var(--slide); box-shadow:0 2px 30px rgba(0,0,0,.08); overflow:hidden; cursor:pointer; }
+  .slide { position:absolute; inset:0; padding:92px 120px 90px; box-sizing:border-box; color:var(--ink); background:var(--slide);
+           opacity:0; visibility:hidden; transition:opacity .3s ease, visibility 0s .3s; }
+  .slide.on { opacity:1; visibility:inherit; transition:opacity .3s ease; }   /* inherit, not visible: a visible child would catch clicks through the hidden deck */
+  .slide .brand { position:absolute; left:120px; top:40px; display:flex; align-items:center; gap:12px; font:700 15px/1 var(--body); letter-spacing:.3px; }
+  .slide .brand i { width:22px; height:22px; background:var(--accent); display:inline-block; }
+  .slide .brand span { color:var(--mute); font-weight:300; }
+  .slide .no { position:absolute; right:120px; bottom:40px; font:700 15px/1 var(--body); font-variant-numeric:tabular-nums; color:var(--mute); }
+  .slide h2 { position:relative; margin:40px 0 44px; padding-left:62px; font:var(--head-weight) 58px/1.12 var(--head); letter-spacing:var(--head-track); max-width:1300px; }
+  .slide h2::before { content:""; position:absolute; left:0; top:30px; width:38px; height:7px; background:var(--accent); }
+  .slide ul { margin:0; padding:0 0 0 62px; list-style:none; max-width:1300px; }
+  .slide li { position:relative; font-size:30px; line-height:1.38; margin:0 0 22px; padding-left:34px; }
+  .slide li::before { content:""; position:absolute; left:0; top:19px; width:14px; height:4px; background:var(--ink); }
+  .slide .sub { color:var(--sub); }
+  /* title and statement: dark slides */
+  .slide.title, .slide.statement { background:var(--dark); color:var(--dark-fg); }
+  .slide.title { padding-top:250px; }
+  .slide.title .brand span, .slide.statement .brand span { color:var(--mute); }
+  .slide.title .bar { position:absolute; left:120px; top:200px; width:96px; height:12px; background:var(--accent); }
+  .slide.title h1 { margin:0 0 28px; font:var(--head-weight) 104px/1 var(--head); letter-spacing:var(--head-track); max-width:1360px; }
+  .slide.title p { margin:0; max-width:1100px; font-size:38px; line-height:1.3; opacity:.8; }
+  /* compare: two columns, the right one is the "after" */
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:60px; padding-left:62px; }
+  .cols > div { border-top:6px solid var(--line); padding-top:24px; }
+  .cols > div:last-child { border-top-color:var(--accent); }
+  .cols h3 { margin:0 0 20px; font:var(--head-weight) 36px/1.1 var(--head); }
+  .cols ul { padding:0; }
+  .cols li { font-size:26px; }
+  /* frame: a story page, full stage, with its own header and footer */
+  .slide.frame { padding:0; }
+  .slide.frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:var(--paper); }
+  /* ===== Detoura (colours only from theme.css; the segmentation swatches match the image) ===== */
+  .kick { padding-left:62px; font:500 18px/1 var(--mono); letter-spacing:2.4px; text-transform:uppercase; color:var(--accent); }
+  .kick + h2 { margin-top:18px; }
+  .lead { margin:-18px 0 36px 62px; max-width:1180px; font-size:28px; line-height:1.4; color:var(--sub); }
+  .mono { font-family:var(--mono); letter-spacing:1.6px; text-transform:uppercase; }
+  .coord { position:absolute; right:120px; top:40px; font:500 15px/1 var(--mono); letter-spacing:1.5px; color:var(--mute); }
+  .slide .no { font-family:var(--mono); font-weight:500; }
+  .slide .brand i { border-radius:50%; }
+  .cap { font:500 14px/1.3 var(--mono); letter-spacing:1.6px; text-transform:uppercase; color:var(--mute); }
+
+  /* dark slides: Night with Fern */
+  .slide.title, .slide.closing, .slide.divider { background:var(--dark); color:var(--dark-fg); }
+  .slide.title .no, .slide.closing .no, .slide.divider .no, .slide.closing .brand span, .slide.divider .brand span { color:var(--dark-mute); }
+  .slide.closing .brand i, .slide.divider .brand i { background:var(--dark-accent); }
+  .slide.title .coord, .slide.closing .coord, .slide.divider .coord { color:var(--dark-mute); }
+  .slide.title { padding-top:290px; }
+  .slide.title .kick { position:absolute; left:120px; top:190px; padding:0; color:var(--dark-accent); }
+  .slide.title .bar { background:var(--dark-accent); top:240px; }
+  .slide.title h1, .slide.title p, .slide.title .modes { position:relative; }
+  .slide.title h1 { font-size:132px; letter-spacing:-2px; margin-bottom:16px; }
+  .slide.title p { color:var(--dark-sub); opacity:1; }
+  .slide.title .modes, .slide.closing .modes { margin-top:30px; font:500 19px/1 var(--mono); letter-spacing:4px; color:var(--dark-accent); }
+  .team { position:absolute; left:120px; bottom:60px; font-size:22px; line-height:1.5; color:var(--dark-sub); }
+  .team b { color:var(--dark-fg); font-weight:600; }
+
+  /* Heidelberg sketch map (illustrative) */
+  .hd { position:absolute; pointer-events:none; overflow:hidden; }
+  .hd.dark  { --m-line:var(--dark-line); --m-water:var(--water-d); --m-alt:var(--dark-mute); --m-route:var(--dark-accent); --m-bg:var(--dark); --m-text:var(--dark-sub); }
+  .hd.light { --m-line:var(--rule); --m-water:var(--water-l); --m-alt:var(--mute); --m-route:var(--accent); --m-bg:var(--slide); --m-text:var(--mute); }
+  .hd .contour { fill:none; stroke:var(--m-line); stroke-width:1.5; }
+  .hd .river { fill:none; stroke:var(--m-water); stroke-width:40; stroke-linecap:round; }
+  .hd .direct { fill:none; stroke:var(--m-alt); stroke-width:3; stroke-dasharray:10 10; }
+  .hd .fast { fill:none; stroke:var(--m-alt); stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
+  .hd .road { fill:none; stroke:var(--m-route); stroke-width:12; stroke-linecap:round; stroke-linejoin:round; }
+  .hd .dots { fill:none; stroke:var(--m-bg); stroke-width:3.5; stroke-linecap:round; stroke-dasharray:0 16; }
+  .hd .wp { fill:var(--m-bg); stroke:var(--m-route); stroke-width:4; transform-box:fill-box; transform-origin:center; }
+  .hd .wp.end { fill:var(--m-route); stroke:var(--m-text); }
+  .hd .wp.start { fill:var(--m-text); stroke:var(--m-bg); }
+  .hd text { font:500 13px var(--mono); letter-spacing:2px; fill:var(--m-text); }
+  .hd text.water { font-style:italic; letter-spacing:6px; fill:var(--m-alt); }
+  .hd text.rl { font-weight:600; fill:var(--m-route); }
+  .hd text.al { fill:var(--m-alt); }
+  .slide.on .hd .draw { animation:draw 2.4s var(--ease) .25s both; }
+  .slide.on .hd .wp.pop { animation:pop .5s var(--ease) 1.6s both; }
+  .hd .pulse { fill:none; stroke:var(--m-route); stroke-width:3; transform-box:fill-box; transform-origin:center; animation:pulse 2s ease-out infinite; }
+  .slide.on .hd .fastg { animation:draw 1.6s var(--ease) .2s both; }
+  .hd .scenicg, .hd .scenicl { opacity:0; transition:opacity .4s; }
+  @keyframes draw { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+  @keyframes pop { from { opacity:0; transform:scale(.3); } }
+  @keyframes pulse { from { opacity:.9; transform:scale(.6); } to { opacity:0; transform:scale(2.4); } }
+
+  /* section dividers */
+  .slide.divider { display:flex; flex-direction:column; justify-content:center; }
+  .slide.divider .num { font:600 200px/1 var(--mono); letter-spacing:-6px; color:var(--dark-accent); margin-bottom:26px; }
+  .slide.divider .kick { padding:0; color:var(--dark-accent); }
+  .slide.divider h1 { margin:16px 0 18px; font:var(--head-weight) 96px/1.05 var(--head); letter-spacing:var(--head-track); }
+  .slide.divider p { margin:0; font-size:34px; color:var(--dark-sub); }
+  .slide.divider .tools { margin-top:40px; font:500 18px/1 var(--mono); letter-spacing:3px; color:var(--dark-mute); }
+  .slide.divider .hd { right:-80px; top:120px; width:820px; }
+  /* cards and grids */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-left:62px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:30px; margin-left:62px; }
+  .card { background:var(--card); padding:30px 34px 32px; border-top:6px solid var(--accent); }
+  .card .mono { font-size:15px; color:var(--accent); font-weight:600; }
+  .card h3 { margin:12px 0 12px; font:var(--head-weight) 34px/1.12 var(--head); letter-spacing:-.5px; }
+  .card p { margin:0; font-size:24px; line-height:1.42; color:var(--sub); }
+  .card .use { margin-top:16px; padding-top:14px; border-top:1px solid var(--rule); }
+  /* split: text left, picture right */
+  .split { display:grid; grid-template-columns:1fr 1.12fr; gap:56px; align-items:start; }
+  .split h2 { margin-bottom:30px; }
+  .pic { margin-top:30px; }
+  .pic img { display:block; width:100%; }
+  .pic .cap { margin-top:14px; }
+  /* closing */
+  .slide.closing { display:flex; flex-direction:column; justify-content:center; padding-bottom:160px; }
+  .slide.closing .kick { padding:0; color:var(--dark-accent); margin-bottom:26px; }
+  .slide.closing h1 { position:relative; margin:0; font:var(--head-weight) 128px/1 var(--head); letter-spacing:-3px; }
+  .slide.closing p { position:relative; margin:18px 0 0; font-size:42px; color:var(--dark-accent); }
+  .slide.closing .team b:first-child { color:var(--dark-accent); }
+  @media (prefers-reduced-motion: reduce) { .hd .draw, .hd .wp, .hd .pulse { animation:none !important; } }
+
+  /* ===== new in update 1 ===== */
+  /* everything on a slide comes in by itself: no extra key presses. --i = order */
+  .slide.on .in { animation:rise .55s var(--ease) both; animation-delay:calc(.1s + var(--i,0) * .13s); }
+  @keyframes rise { from { opacity:0; transform:translateY(16px); } }
+  .slide.tightTop { padding-bottom:70px; }
+  .slide.tightTop h2 { margin-bottom:28px; font-size:52px; }
+  .slide.tightTop h2::before { top:26px; }
+  .indent { margin-left:62px; }
+
+  /* big facts */
+  .fact { border-top:1px solid var(--rule); padding:16px 0 15px; }
+  .fact .mono { display:block; font-size:15px; font-weight:600; color:var(--accent); margin-bottom:6px; }
+  .fact .v { font:var(--head-weight) 42px/1.1 var(--head); letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+  .fact p { margin:4px 0 0; font-size:21px; line-height:1.38; color:var(--sub); }
+  .fact.key { border-top:6px solid var(--accent); background:var(--card); padding:18px 24px 20px; margin-top:8px; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+
+  /* figures; a figure whose file is missing shows which file to add */
+  .fig { position:relative; margin:0; background:#1a1a1a; overflow:hidden; }
+  .fig img { display:block; width:100%; height:100%; object-fit:contain; }
+  .fig.empty { background:var(--card); border:3px dashed var(--mute); box-sizing:border-box; display:grid; place-items:center; text-align:center; }
+  .fig.empty img { display:none; }
+  .fig.empty::after { content:"Image to be added" "\A" "img/" attr(data-file); white-space:pre; font:500 19px/1.8 var(--mono); color:var(--mute); }
+  .small { font-size:18px; line-height:1.4; color:var(--mute); }
+
+  /* formula */
+  .formula { margin:0 0 24px 62px; padding:22px 34px; background:var(--forest); color:var(--forest-fg); display:flex; align-items:center; justify-content:space-between; gap:40px; }
+  .formula .f { font:600 38px/1.2 var(--mono); letter-spacing:-1px; white-space:nowrap; }
+  .formula .w { font-size:20px; line-height:1.4; color:var(--forest-mute); } .formula .w b { color:var(--forest-fg); }
+
+  /* tables */
+  table.t { border-collapse:collapse; width:100%; font-size:23px; font-variant-numeric:tabular-nums; }
+  .t th { text-align:right; font:500 14px/1.3 var(--mono); letter-spacing:1.4px; text-transform:uppercase; color:var(--mute); padding:0 0 10px 12px; }
+  .t td { text-align:right; padding:13px 0 13px 12px; border-top:1px solid var(--rule); white-space:nowrap; }
+  .t th:first-child, .t td:first-child { text-align:left; padding-left:0; }
+  .t td:first-child { font-weight:600; } .t td small { display:block; font:500 14px/1.4 var(--mono); color:var(--mute); }
+
+  /* limitations and next steps */
+  .ln .cols { gap:70px; }
+  .ln .cols li { font-size:25px; line-height:1.36; margin-bottom:20px; padding-left:30px; }
+  .ln .cols li::before { top:16px; }
+  .ln .cols li span { display:block; font-size:21px; color:var(--sub); }
+  .ln .cols > div:last-child { border-top-color:var(--accent); }
+  .ln .cols ol { margin:0; padding:0; list-style:none; counter-reset:n; }
+  .ln .cols ol li { counter-increment:n; padding-left:58px; }
+  .ln .cols ol li::before { content:counter(n, decimal-leading-zero); background:none; width:auto; height:auto; top:5px; font:600 22px/1 var(--mono); color:var(--accent); }
+
+  /* part 2 */
+  .lc { padding:0 0 27px; } .lc div { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px; font-size:23px; } .lc b { font:var(--head-weight) 25px/1.2 var(--head); } .lc span { color:var(--sub); font-size:21px; white-space:nowrap; } .lc i { display:block; height:34px; }
+  .veg { margin-top:12px; font-size:21px; color:var(--sub); } .veg b { margin-right:6px; font:var(--head-weight) 32px/1.1 var(--head); color:var(--ink); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:12px; font-size:19px; } .two .fig { margin-bottom:8px; } .two .fig img { object-fit:cover; } .two b { font:var(--head-weight) 28px/1 var(--head); }
+  .street { border-top:1px solid var(--rule); padding:14px 0 20px; }
+  .street h3 { margin:0 0 10px; font:var(--head-weight) 27px/1.2 var(--head); }
+  .bar { display:flex; gap:3px; height:38px; } .bar i { font:600 17px/38px var(--mono); color:#fff; text-align:center; }
+  .ln .cols p { margin:0; font-size:23px; line-height:1.4; color:var(--sub); } .tightTop.ln .cols h3 { font-size:28px; margin-bottom:12px; } .tightTop.ln .cols > div { padding-top:16px; } .tightTop.ln .cols li { font-size:23px; margin-bottom:10px; }
+  .leg3 { display:flex; flex-wrap:wrap; gap:8px 20px; margin-bottom:22px; } .leg3 i { display:inline-block; width:14px; height:14px; margin-right:8px; }
+  .key4 i { display:inline-block; width:11px; height:11px; margin:0 5px 0 0; } .key4 span { margin-right:11px; white-space:nowrap; }
+
+  /* merge slide */
+  .merge { width:calc(100% - 62px); display:block; margin:0 0 26px 62px; }
+  .merge .bx { fill:var(--card); } .merge .tp { fill:var(--accent); } .merge .mid { fill:var(--forest); } .merge .end { fill:var(--card); stroke:var(--accent); stroke-width:3; }
+  .merge .tag { font:600 15px var(--mono); letter-spacing:1.6px; fill:var(--accent); }
+  .merge .h { font:700 25px var(--head); fill:var(--ink); } .merge .d { font:400 18px var(--body); fill:var(--sub); }
+  .merge .lt .tag { fill:var(--forest-mute); } .merge .lt .h { fill:var(--forest-fg); } .merge .lt .d { fill:var(--forest-mute); }
+  .merge .ar { fill:none; stroke:var(--ink); stroke-width:3; stroke-dasharray:1; stroke-linecap:round; }
+  .slide.on .merge .ar { animation:dash .7s var(--ease) both; animation-delay:calc(.1s + var(--i) * .13s); }
+  @keyframes dash { from { stroke-dashoffset:1; opacity:0; } to { stroke-dashoffset:0; } }
+  @media (prefers-reduced-motion: reduce) { .slide.on .in, .slide.on .merge .ar { animation:none !important; } }
+</style>
+</head>
+<body class="slides">
+<div id="deck">
+  <div id="stage">
+    <section class="slide title">
+      <svg class="hd dark" style="left:640px;top:150px;width:960px" viewBox="0 0 800 600" aria-hidden="true"><ellipse class="contour" cx="330" cy="62" rx="270" ry="72"/><ellipse class="contour" cx="330" cy="62" rx="185" ry="46"/><ellipse class="contour" cx="330" cy="62" rx="100" ry="22"/><ellipse class="contour" cx="700" cy="540" rx="230" ry="84"/><ellipse class="contour" cx="700" cy="540" rx="155" ry="54"/><ellipse class="contour" cx="700" cy="540" rx="80" ry="26"/><path class="river" d="M-40 266C150 246 300 256 420 244S650 214 840 224"/><text class="water" x="715" y="196" text-anchor="middle">NECKAR</text><path class="direct" d="M110 336L640 384"/><text class="al" x="372" y="392" text-anchor="middle" transform="rotate(5.2 372 392)">DIRECT LINE</text><g class="draw"><path class="road" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/><path class="dots" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/></g><circle class="wp pop" cx="360" cy="136" r="10"/><text x="360" y="112" text-anchor="middle">PHILOSOPHENWEG</text><circle class="wp start" cx="110" cy="336" r="12"/><text x="110" y="376" text-anchor="middle">BISMARCKPLATZ</text><circle class="wp end" cx="640" cy="384" r="15"/><text x="640" y="428" text-anchor="middle">SCHLOSS</text></svg>
+      <div class="coord">49.4093° N  8.6935° E  →  49.4106° N  8.7153° E</div>
+      <div class="kick">Project update 1 · Heidelberg</div>
+      <div class="bar"></div>
+      <h1>DETŌURA</h1>
+      <p>A Scenic Route Planner</p>
+      <div class="modes">WALK · BIKE · DRIVE</div>
+      <div class="team"><b>Anastasiia Khitrova</b> · <b>Bhuvanesh Wadhwani</b> · <b>Artur Zavistovskyi</b></div>
+    </section>
+
+    <!-- RECAP: the flowchart from the proposal. Text: stories/pipeline.html -->
+    <section class="slide frame" data-src="stories/pipeline.html" data-title="Recap"></section>
+
+    <!-- ===== 01 NETWORK ===== -->
+    <section class="slide tightTop">
+      <div class="split" style="grid-template-columns:1fr 1.15fr">
+        <div>
+          <div class="kick">Part 1 · Route network</div>
+          <h2>Route network: data &amp; decisions</h2>
+          <div class="indent">
+            <div class="fact in" style="--i:1"><span class="mono">Study area</span><div class="v"><span data-count="108.7">108.7</span> km²</div><p>All of Heidelberg, official OpenStreetMap boundary</p></div>
+            <div class="fact in pair" style="--i:2">
+              <div><span class="mono">Walking network</span><div class="v" data-count="54400">54,400</div><p>edges · 20,292 nodes</p></div>
+              <div><span class="mono">Cycling network</span><div class="v" data-count="33523">33,523</div><p>edges · 13,628 nodes</p></div>
+            </div>
+            <div class="fact key in" style="--i:3"><span class="mono">Decision: walk first, then bike</span>
+              <div class="v">18× fewer edges by car</div><p>Within 800 m of Marktplatz: 2,996 walking edges, only 167 driving edges. Driving stays an extension.</p></div>
+          </div>
+        </div>
+        <div style="margin-top:6px">
+          <div class="in" style="--i:1"><figure class="fig" data-file="network_walk.jpg" style="height:448px;background:#0c1013"><img src="img/network_walk.jpg" alt="Walking network of the whole city of Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure>
+            <div class="cap" style="margin:8px 0 14px">Walking network, whole city · OpenStreetMap via OSMnx</div></div>
+          <div class="in" style="--i:3"><figure class="fig" data-file="walk_bike_drive.jpg" style="height:222px;background:#0c1013"><img src="img/walk_bike_drive.jpg" alt="Walking, cycling and driving networks around Marktplatz" onerror="this.parentNode.classList.add('empty')"></figure>
+            <div class="cap" style="margin-top:8px">The same 800 m around Marktplatz</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="kick">Part 1 · Route network</div>
+      <h2>Scenic-aware routing: first results</h2>
+      <div class="formula in" style="--i:1"><div class="f">cost = travel_time · (1 + λ · (1 − S))</div>
+        <div class="w"><b>S</b> = scenic score of the road, 0 to 1<br><b>λ</b> = how much scenery matters</div></div>
+      <div class="split indent" style="grid-template-columns:1fr 1.35fr;gap:44px">
+        <div>
+          <table class="t in" style="--i:2"><tr><th>Route</th><th>Time</th><th>Extra</th><th>Scenic</th></tr>
+            <tr><td>Fastest<small>λ = 0 · baseline</small></td><td>40.1 min</td><td>—</td><td>0.55</td></tr>
+            <tr><td>Balanced<small>λ = 2</small></td><td>44.0 min</td><td>+3.9</td><td>0.69</td></tr>
+            <tr><td>Most scenic<small>λ = 5</small></td><td>47.9 min</td><td>+7.8</td><td>0.73</td></tr></table>
+          <p class="in" style="--i:3;margin:14px 0 0;font-size:20px;line-height:1.42;color:var(--sub)"><b>Baseline:</b> what a conventional navigation app would return.<br><b>Why this form:</b> the cost stays in time units and is never negative, so Dijkstra works correctly.</p>
+        </div>
+        <div class="in" style="--i:2"><figure class="fig" data-file="routes_walk.jpg" style="height:390px;background:#0c1013"><img src="img/routes_walk.jpg" alt="Three walking routes from Hauptbahnhof to Schloss Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="cap" style="margin-top:10px">Walking, Hauptbahnhof → Schloss</div></div>
+      </div>
+      <div class="small in" style="--i:4;position:absolute;left:182px;bottom:36px">Placeholder scenic score (OSM road type) · 25 ms per route on the whole-city graph</div>
+    </section>
+
+    <section class="slide ln">
+      <div class="kick">Part 1 · Route network</div>
+      <h2>Network: limitations &amp; next steps</h2>
+      <div class="cols">
+        <div class="in" style="--i:1"><h3>Limitations</h3><ul>
+          <li>The scenic score is still a placeholder<span>It only uses the OSM road type.</span></li>
+          <li>Constant speeds ignore slope<span>Cycling up to Schloss Heidelberg counts as 15 km/h, like on flat ground.</span></li></ul>
+          <figure class="fig" data-file="routes_bike.jpg" style="height:286px;background:#0c1013"><img src="img/routes_bike.jpg" alt="Three cycling routes from Hauptbahnhof to Schloss Heidelberg" onerror="this.parentNode.classList.add('empty')"></figure></div>
+        <div class="in" style="--i:3"><h3>Next steps</h3><ol>
+          <li>Load the network into PostGIS<span>Parts 2 and 3 attach their values, and the real scenic score (0–1) replaces the placeholder.</span></li>
+          <li>Choose routes with a detour limit + Pareto filtering<span>Instead of fixed λ values.</span></li>
+          <li>Make speeds depend on slope<span>With the elevation model from Part 2.</span></li></ol></div>
+      </div>
+    </section>
+
+    <!-- ===== 02 GIS AND VIEWSHED ===== -->
+    <section class="slide tightTop">
+      <div class="kick">Part 2 · GIS &amp; viewshed</div>
+      <h2>Land cover in the study area</h2>
+      <div class="indent" style="display:grid;grid-template-columns:850px 1fr;gap:48px">
+        <div class="in" style="--i:1"><figure class="fig" data-file="land_cover.jpg" style="background:none;height:576px"><img src="img/land_cover.jpg" alt="Land cover map of Heidelberg: forest in the east, built-up areas and fields in the west" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small" style="margin-top:10px;font-size:16px">Urban Atlas 2021, grouped into five types · dark corners: no data</div></div>
+        <div><div class="lc in" style="--i:2"><div><b>Forest</b><span>46.9 km² · 43%</span></div><i style="width:100.0%;background:#15803d"></i></div><div class="lc in" style="--i:3"><div><b>Built-up</b><span>25.5 km² · 24%</span></div><i style="width:54.4%;background:#e54c8b"></i></div><div class="lc in" style="--i:4"><div><b>Parks and fields</b><span>24.3 km² · 22%</span></div><i style="width:51.8%;background:#c49016"></i></div><div class="lc in" style="--i:5"><div><b>Water</b><span>2.2 km² · 2%</span></div><i style="width:4.7%;background:#2f8cef"></i></div><div class="lc in" style="--i:6"><div><b>Other (roads, sports)</b><span>9.3 km² · 9%</span></div><i style="width:19.8%;background:#666"></i></div></div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="kick">Part 2 · GIS &amp; viewshed</div>
+      <h2>Surroundings of three roads</h2>
+      <div class="indent" style="display:grid;grid-template-columns:1.32fr 1fr;gap:44px">
+        <div class="in" style="--i:1"><figure class="fig" data-file="three_streets.jpg" style="height:447px"><img src="img/three_streets.jpg" alt="Philosophenweg, Neckarstaden / Am Hackteufel and Hauptstraße, each with its 50 metre zone coloured by land cover" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small key4" style="margin-top:14px"><span><i style="background:#15803d"></i>Forest</span><span><i style="background:#e54c8b"></i>Built-up</span><span><i style="background:#2f8cef"></i>Water</span><span><i style="background:#c49016"></i>Parks, fields</span><span><i style="background:#666"></i>Other</span></div>
+          <p style="margin:14px 0 0;font-size:24px;line-height:1.4"><b>Bright zone: 50 m buffer on each side.</b> Neckarstaden / Am Hackteufel, along the river, has the lowest vegetation value, but 45% of its buffer is water. One dataset alone is not enough.</p></div>
+        <div>
+          <div class="street in" style="--i:2"><h3>Philosophenweg</h3><div class="bar"><i style="width:80%;background:#15803d">80%</i><i style="width:18%;background:#e54c8b">18%</i><i style="width:2%;background:#666"></i></div><div class="veg"><b>0.70</b> vegetation (NDVI)</div></div>
+          <div class="street in" style="--i:3"><h3>Neckarstaden / Am Hackteufel</h3><div class="bar"><i style="width:45%;background:#2f8cef">45%</i><i style="width:41%;background:#e54c8b">41%</i><i style="width:14%;background:#666">14%</i></div><div class="veg"><b>0.18</b> vegetation (NDVI)</div></div>
+          <div class="street in" style="--i:4"><h3>Hauptstraße</h3><div class="bar"><i style="width:93%;background:#e54c8b">93%</i><i style="width:7%;background:#666"></i></div><div class="veg"><b>0.24</b> vegetation (NDVI)</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide tightTop ln">
+      <div class="kick">Part 2 · GIS &amp; viewshed</div>
+      <h2>Elevation model and viewshed</h2>
+      <div class="indent" style="display:grid;grid-template-columns:800px 1fr;gap:44px">
+        <div>
+          <div class="in" style="--i:1"><img src="img/view_3d.jpg" alt="3D terrain of Heidelberg. Orange marks everything visible from Philosophenweg." style="display:block;width:100%">
+            <div class="small" style="font-size:16px;margin-top:6px"><i style="display:inline-block;width:13px;height:13px;background:#ff9a3c;margin-right:8px"></i>Visible from Philosophenweg (white triangle) · heights stretched 2.5×</div></div>
+          <div class="pair in" style="--i:2;margin-top:24px">
+            <div class="fact"><div class="v" style="color:#ff9a3c">19%</div><p>of the study area visible from Philosophenweg</p></div>
+            <div class="fact"><div class="v">3%</div><p>visible from the middle of Hauptstraße</p></div></div>
+        </div>
+        <div><div class="cols" style="grid-template-columns:1fr;gap:20px;padding:0">
+          <div class="in" style="--i:3;border-top-color:var(--line)"><h3>Limitation: choice of viewpoint</h3>
+            <div class="two"><div><figure class="fig" data-file="summit.jpg" style="background:none;height:148px"><img src="img/summit.jpg" alt="Almost nothing is visible from the summit" onerror="this.parentNode.classList.add('empty')"></figure><b>0.1%</b> Königstuhl</div>
+              <div><figure class="fig" data-file="viewpoint.jpg" style="background:none;height:148px"><img src="img/viewpoint.jpg" alt="Large parts of the plain are visible from the viewpoint" onerror="this.parentNode.classList.add('empty')"></figure><b style="color:#ff9a3c">46%</b> 240 m away</div></div>
+            <p>Treetops in the model block the view on the summit. We currently use one point per road.</p></div>
+          <div class="in" style="--i:4"><h3>Next steps</h3><ol>
+            <li>Test several points per road</li>
+            <li>Extend to the city boundary and run on Part 1’s network</li></ol></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ===== 03 STREET IMAGES ===== source: presentation_artur/README.md -->
+    <section class="slide tightTop">
+      <div class="split" style="grid-template-columns:1fr 1.25fr;gap:50px">
+        <div>
+          <div class="kick">Part 3 · Street-level images</div>
+          <h2>Image source: Apple Look Around</h2>
+          <div class="indent">
+            <table class="t in" style="--i:1;font-size:22px"><tr><th></th><th>Look Around</th><th>Mapillary</th></tr>
+              <tr><td>Images</td><td>5,020</td><td>25,629</td></tr>
+              <tr><td>360° images</td><td><b>100%</b></td><td>14%</td></tr>
+              <tr><td>Roads covered</td><td>75%</td><td><b>85%</b></td></tr>
+              <tr><td>… in the last 2 years</td><td><b>71%</b></td><td>38%</td></tr>
+              <tr><td>Footpaths covered</td><td>32%</td><td><b>82%</b></td></tr></table>
+            <div class="fact key in" style="--i:2;margin-top:22px"><span class="mono">Decision</span><p style="color:var(--ink)">Look Around: recent, one camera system, always 360°. The drawback is low footpath coverage.</p></div>
+            <div class="small in" style="--i:2;margin-top:14px;font-size:16px">Altstadt and both sides of the Neckar, about 1 km² · covered = image within 15 m</div>
+          </div>
+        </div>
+        <div class="in" style="--i:1;margin-top:48px"><figure class="fig" data-file="same_spot.jpg" style="background:none;height:498px"><img src="img/same_spot.jpg" alt="The same spot at Alte Brücke in Look Around and Mapillary" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small" style="margin-top:12px;font-size:16px">Same spot at Alte Brücke, images within 30 m. Imagery © Apple (Look Around), accessed via streetlevel · © Mapillary contributors, CC BY-SA 4.0</div></div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="kick">Part 3 · Street-level images</div>
+      <h2>Visual score: first results</h2>
+      <div class="formula in" style="--i:1;display:block;padding:20px 34px"><div class="f" style="font-size:32px">V = 0.45·green + 0.20·sky + 0.20·water + 0.15·(1 − vehicles)</div></div>
+      <div class="indent" style="display:grid;grid-template-columns:870px 1fr;gap:44px">
+        <div class="in" style="--i:2"><figure class="fig" data-file="three_places.jpg" style="background:none;height:458px"><img src="img/three_places.jpg" alt="Forest road, Neckarufer and Kornmarkt with their segmentation masks and scores" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small" style="margin-top:8px;font-size:16px">Detail of each panorama · Imagery © Apple (Look Around), accessed via streetlevel</div></div>
+        <div>
+          <div class="small leg3 in" style="--i:2"><span><i style="background:#2fbf71"></i>Green</span><span><i style="background:#9ccbe8"></i>Sky</span><span><i style="background:#2f6bff"></i>Water</span><span><i style="background:#ff8c3c"></i>Vehicles</span><span><i style="background:#3c424e"></i>Not counted</span></div>
+          <div class="fact in" style="--i:3"><div class="v" data-count="36">36</div><p>panoramas scored in the Altstadt, 4 views each</p></div>
+          <div class="fact in" style="--i:4"><div class="v">0.15 – 0.54</div><p>range of V. Inputs are pixel shares, averaged over the 4 views.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide tightTop">
+      <div class="kick">Part 3 · Street-level images</div>
+      <h2>Street images: limitations &amp; next steps</h2>
+      <div class="indent" style="display:grid;grid-template-columns:1.1fr 1fr;gap:56px">
+        <div class="in" style="--i:1"><figure class="fig" data-file="footpath_gap.jpg" style="background:none;height:540px"><img src="img/footpath_gap.jpg" alt="Footpaths in the Altstadt with and without Look Around images" onerror="this.parentNode.classList.add('empty')"></figure>
+          <div class="small leg3" style="margin-top:12px;font-size:17px;display:block"><span style="display:inline"><i style="background:#22b8dc"></i>Footpath with image</span> &emsp;<span style="display:inline"><i style="background:#ff5a87"></i>Footpath without image</span> &emsp;<span style="display:inline"><i style="background:#4a5062"></i>Road</span></div>
+          <div class="small" style="font-size:15px;margin-top:4px">Streets and water © OpenStreetMap contributors</div></div>
+        <div class="ln"><div class="cols" style="grid-template-columns:1fr;gap:26px;padding:0">
+          <div class="in" style="--i:2;border-top-color:var(--line)"><h3>Limitations</h3><ul>
+            <li>Only 32% of footpaths have images<span>Walking is our main travel mode.</span></li>
+            <li>Distant forest is not counted as green<span>The model labels wooded hills as “mountain”.</span></li></ul></div>
+          <div class="in" style="--i:3"><h3>Next steps</h3><ol>
+            <li>Attach V to the walking network<span>Nearest edge within 30 m.</span></li>
+            <li>Handle edges without images<span>Satellite values or Mapillary 360° images.</span></li>
+            <li>Extend to the whole city<span>One panorama every 25–50 m.</span></li></ol></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- ===== NEXT STEPS FOR THE PROJECT ===== -->
+    <section class="slide tightTop">
+      <div class="kick">Project</div>
+      <h2>Next steps: merge and scale up</h2>
+      <svg class="merge" style="margin-top:90px" viewBox="0 0 1298 380" aria-label="Parts 1, 2 and 3 merge into one scored network, which is then scaled up to all of Heidelberg">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+        <g class="in" style="--i:1"><rect class="bx" x="0" y="0" width="370" height="108"/><rect class="tp" x="0" y="0" width="6" height="108"/><text class="tag" x="28" y="32">PART 1</text><text class="h" x="28" y="63">Route network</text><text class="d" x="28" y="90">Travel time for every road</text></g>
+        <g class="in" style="--i:2"><rect class="bx" x="0" y="136" width="370" height="108"/><rect class="tp" x="0" y="136" width="6" height="108"/><text class="tag" x="28" y="168">PART 2</text><text class="h" x="28" y="199">GIS &amp; views</text><text class="d" x="28" y="226">Green, water, height, views</text></g>
+        <g class="in" style="--i:3"><rect class="bx" x="0" y="272" width="370" height="108"/><rect class="tp" x="0" y="272" width="6" height="108"/><text class="tag" x="28" y="304">PART 3</text><text class="h" x="28" y="335">Street images</text><text class="d" x="28" y="362">Visual score from images</text></g>
+        <path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 54C440 54 440 160 492 160"/><path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 190H492"/><path class="ar" style="--i:4" pathLength="1" marker-end="url(#ah)" d="M380 326C440 326 440 220 492 220"/>
+        <g class="in lt" style="--i:5"><rect class="mid" x="502" y="105" width="330" height="170"/><text class="tag" x="532" y="148">MERGE</text><text class="h" x="532" y="186">One scored network</text><text class="d" x="532" y="217">One scenic score per road,</text><text class="d" x="532" y="241">stored in PostGIS</text></g>
+        <path class="ar" style="--i:6" pathLength="1" marker-end="url(#ah)" d="M842 190H954"/>
+        <g class="in lt" style="--i:7"><rect class="end" x="964" y="105" width="334" height="170"/><text class="tag" x="994" y="148">SCALE UP</text><text class="h" x="994" y="186">All of Heidelberg</text><text class="d" x="994" y="217">108.7 km², fastest, balanced</text><text class="d" x="994" y="241">and most scenic routes</text></g>
+      </svg>
+    </section>
+
+    <section class="slide closing">
+      <svg class="hd dark" style="left:820px;top:190px;width:780px" viewBox="0 0 800 600" aria-hidden="true"><ellipse class="contour" cx="330" cy="62" rx="270" ry="72"/><ellipse class="contour" cx="330" cy="62" rx="185" ry="46"/><ellipse class="contour" cx="330" cy="62" rx="100" ry="22"/><ellipse class="contour" cx="700" cy="540" rx="230" ry="84"/><ellipse class="contour" cx="700" cy="540" rx="155" ry="54"/><ellipse class="contour" cx="700" cy="540" rx="80" ry="26"/><path class="river" d="M-40 266C150 246 300 256 420 244S650 214 840 224"/><text class="water" x="715" y="196" text-anchor="middle">NECKAR</text><g class="draw"><path class="road" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/><path class="dots" d="M110 336C122 300 138 262 160 214C190 160 260 140 360 136S490 146 512 196C528 236 532 290 552 326S612 368 640 384"/></g><circle class="wp pop" cx="360" cy="136" r="10"/><text x="360" y="112" text-anchor="middle">PHILOSOPHENWEG</text><circle class="wp start" cx="110" cy="336" r="12"/><text x="110" y="376" text-anchor="middle">BISMARCKPLATZ</text><circle class="pulse" cx="640" cy="384" r="16"/><circle class="wp end" cx="640" cy="384" r="15"/><text x="640" y="428" text-anchor="middle">SCHLOSS</text></svg>
+      <div class="coord">49.4106° N  8.7153° E</div>
+      <h1>Thank you.</h1>
+      <p>Questions?</p>
+      <div class="team"><b>DETŌURA</b> · A Scenic Route Planner<br><b>Anastasiia Khitrova</b> · <b>Bhuvanesh Wadhwani</b> · <b>Artur Zavistovskyi</b></div>
+    </section>
+  </div>
+</div>
+<script>
+const BRAND = 'DETŌURA <span>· A Scenic Route Planner</span>';       // top-left of plain slides
+const stage = document.getElementById('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slides = [...stage.querySelectorAll('.slide')];
+let cur = -1;
+slides.forEach((s, i) => s.classList.contains('frame') || s.insertAdjacentHTML('beforeend',
+  (s.matches('.title') ? '' : `<div class="brand"><i></i>${BRAND}</div>`) + `<div class="no">${i + 1} / ${slides.length}</div>`));
+const isFrame = s => !!s?.classList.contains('frame');
+const win = s => s.querySelector('iframe')?.contentWindow;
+
+function countUp(root) {              // [data-count] figures run up from 0 when their slide opens
+  if (reduce) return;
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.dataset.count, dec = (el.dataset.count.split('.')[1] || '').length;
+    const fmt = v => v.toLocaleString('en', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    const t0 = performance.now(), run = t => { const k = Math.max(0, Math.min(1, (t - t0) / 900));
+      el.textContent = fmt(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(run); };
+    requestAnimationFrame(run);
+  });
+}
+function show(i, fromBehind = false) {
+  const from = cur; cur = Math.max(0, Math.min(slides.length - 1, i));
+  if (from === cur) return;
+  slides.forEach((s, j) => { s.classList.toggle('on', j === cur); if (Math.abs(j - cur) <= 1) loadFrame(s); });
+  const s = slides[cur];
+  history.replaceState(null, '', '#' + (cur + 1));   // F5 stays on the same slide
+  if (isFrame(s)) frameGo(s, fromBehind ? 'last' : 'first'); else countUp(s);
+}
+// The recap flowchart is a page in an iframe. They talk by postMessage, so this also works from file://.
+function loadFrame(s) {
+  if (!isFrame(s) || s.querySelector('iframe')) return;
+  const f = Object.assign(document.createElement('iframe'), { src: s.dataset.src, title: s.dataset.title, tabIndex: -1 });
+  f.addEventListener('load', () => { if (s.dataset.go) win(s).postMessage({ storyGo: s.dataset.go }, '*'); });
+  s.append(f);
+}
+function frameGo(s, where) { s.dataset.go = where; win(s)?.postMessage({ storyGo: where }, '*'); }
+function step(dir) {
+  const s = slides[cur];
+  if (isFrame(s) && win(s)) return win(s).postMessage({ storyKey: dir > 0 ? 'ArrowRight' : 'ArrowLeft' }, '*');  // answers atEdge at its ends
+  show(cur + dir, dir < 0);
+}
+addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.atEdge) show(cur + (d.atEdge === 'end' ? 1 : -1), d.atEdge === 'start');
+  if (d.deckKey) onKey({ key: d.deckKey, preventDefault() {} });   // keys pressed inside the flowchart
+});
+function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = `translate(-50%, -50%) scale(${k})`; }
+addEventListener('resize', fit); fit();
+stage.addEventListener('click', e => step(e.clientX < innerWidth * 0.25 ? -1 : 1));   // left quarter = back
+function onKey(e) {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); step(1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); step(-1); }
+  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(slides.length - 1);
+}
+addEventListener('keydown', onKey);
+show((parseInt(location.hash.slice(1)) || 1) - 1);
+</script>
+</body>
+</html>
