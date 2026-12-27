@@ -1,6 +1,6 @@
 # Part 1 – Route network: working notes (temporary, delete before final submission)
 
-Owner: Nastya · Branch: `route-optimisation` · Folder: `pipelines/part1_route_network/`
+Owner: Nastia · Branch: `route-optimisation` · Folder: `pipelines/part1_route_network/`
 
 Purpose of this file: a chronological log of what we did in Part 1, why we chose it, what we verified for
 Heidelberg, and what changes when we scale up. Kept for Q&A in presentations.
@@ -168,11 +168,34 @@ shortest/fastest path in the same way (e.g. Quercia et al., "The Shortest Path t
 - Drive: not extended to the whole city on purpose; the 800 m comparison (18× smaller network) already supports
   the decision, and another long Overpass download adds nothing for the presentation.
 
+### 2026-12-15 — Follow-up presentation held
+- Feedback: "you're moving well". All three branches merged into `main` (2026-12-15). Next update in ~3 weeks.
+
+### 2026-12-27 — Step 7: network in PostGIS (`run.py`), unblocks Parts 2 and 3
+- Parts 2 and 3 were blocked: Part 2's `run.py` stops with "Part 1 has to fill the `edges` table first", and Part 3
+  needs edges to attach its Green View Index.
+- **Schema (`db/init/01_schema.sql`, Part 1 block):**
+  - `edges` gained `key`, `osmid`, `highway`, `name`, `NOT NULL` on `mode/u/v/key`, and `UNIQUE (mode, u, v, key)`.
+  - New table `nodes (mode, osmid, geom)`, primary key `(mode, osmid)`, spatial index.
+  - Applied with `docker compose down -v` + `up -d db` (init scripts only run on an empty database).
+- **`run.py`:** for walk (5 km/h) and bike (15 km/h): load the GraphML snapshot from `data/raw` (no Overpass;
+  downloads once from `aoi_heidelberg.geojson` only if the snapshot is missing) → `add_edge_travel_times` →
+  flatten list attributes (`['footway', 'steps']` → `footway;steps`) → write via staging tables with
+  `INSERT … ON CONFLICT (mode, u, v, key) DO UPDATE`.
+  *Why upsert:* re-running updates rows in place, so `edges.id` stays stable and Part 2/3 rows referencing it
+  (`ON DELETE CASCADE`) are not wiped. Tested on PostGIS: second run with changed speeds kept ids and an
+  `edge_imagery` row.
+- **Result:** walk 20,292 nodes / 54,400 edges, bike 13,628 nodes / 33,523 edges in the database (matches the
+  notebook). Summary: `data/processed/part1_summary.json`.
+- Known gap: edges that disappear from a newer OSM snapshot are not deleted yet (would need a cleanup step).
+
 ### Next (pending)
-- Message the team about the `scenic` interface (0–1 per edge) and who combines the indicators.
-- After the presentation: write `edges` (+ `nodes`) to PostGIS in `run.py`
-  (unblocks Parts 2 and 3); open PR to `main`.
-- Later: detour limit + Pareto selection; replace placeholder with real scores; backend `/route` endpoint.
+- Open PR `route-optimisation` → `main`; tell the team the `edges` table is ready.
+- Agree with the team: who combines Part 2 + Part 3 indicators into one `scenic` (0–1 per edge), and whether
+  Parts 2/3 score each directed edge or each physical segment (both directions × 2 modes = up to 4 rows per street).
+- Week 2: real scenic score + λ sweep with detour limit and Pareto selection + backend `/route` endpoint.
+- Week 3: evaluation on many start/end pairs (extra time vs. scenic gain, saved to files); slope-dependent speeds
+  (note for Part 2: `elevation_gain` must be direction-dependent — uphill A→B is downhill B→A).
 
 ---
 
@@ -210,16 +233,15 @@ shortest/fastest path in the same way (e.g. Quercia et al., "The Shortest Path t
 
 ## 5. Open questions for the team
 
-- **Stable edge ids:** `edges.id` is `BIGSERIAL`; reloading the table changes ids and `ON DELETE CASCADE` wipes
-  Part 2/3 results. Proposal: add `osmid`, `key`, `highway`, `UNIQUE(mode, u, v, key)` and upsert instead of reload.
+- ~~Stable edge ids~~ → done (Step 7): `UNIQUE (mode, u, v, key)` + upsert in `run.py`.
 - **Duplicates:** one physical street appears up to 6× (3 modes × 2 directions). Parts 2/3 should score each
   physical segment once (e.g. shared `segment_id`).
 - **CRS:** stored in EPSG:4326; metric work (buffers, distances) should use EPSG:25832 (UTM 32N) for Heidelberg.
-- **Nodes table:** needed to snap user-selected points to the graph.
+- ~~Nodes table~~ → done (Step 7).
 - ~~Study area~~ → decided: whole Heidelberg (`data/raw/aoi_heidelberg.geojson`).
 - **Scenic score interface:** one `scenic` value in [0, 1] per edge; who combines Part 2 + Part 3 indicators,
   and how is it normalised?
-- **Travel modes:** walk (primary) + bike; drive as extension — confirm with the team.
+- ~~Travel modes~~ → walk (primary) + bike in the database; drive as extension.
 
 ---
 
